@@ -137,7 +137,7 @@ premissa que muda em silêncio, nome de função suposto, conserto que vira refa
 que diverge do teste, da documentação ou da cópia. Sessão longa piora tudo: depois de um resumo
 de contexto, a lembrança do arquivo é velha.
 
-**A âncora**, escrita para o dev antes da primeira edição:
+**A âncora**, escrita e exibida para o dev **antes da primeira edição** (nunca apenas no raciocínio interno), acompanhada do nível (§14.0) e dos itens tocados na pauta (§14.6):
 
 | Campo | Conteúdo |
 |---|---|

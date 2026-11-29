@@ -6,6 +6,10 @@ muda) sobe o primeiro número.
 
 ## [Não lançado]
 
+### Mudado
+
+- **§14.2 (`references/14-portao.md`)**: explicita que a âncora, o nível (§14.0) e os gatilhos da pauta (§14.6) devem ser **exibidos ao dev antes da primeira edição** (nunca mantidos apenas no raciocínio interno).
+
 ## [1.7.0] — 2026-11-24
 
 ### Mudado
