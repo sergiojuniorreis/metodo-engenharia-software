@@ -12,12 +12,15 @@ que não serve à tarefa.
 
 | Camada | O que guarda | Onde fica | Quando carrega |
 |---|---|---|---|
-| **Quente** | Fatos que quase toda tarefa usa: o que é o projeto, invariantes, comando de teste, mapa de pastas, onde fica cada setor, armadilhas conhecidas | `AGENTS.md` (o `CLAUDE.md` só o importa com `@AGENTS.md`) | Em toda sessão, inteiro |
+| **Quente** | Fatos que quase toda tarefa usa: o que é o projeto, invariantes, comando de teste, mapa de pastas, onde fica cada setor, armadilhas conhecidas | `AGENTS.md` e `CLAUDE.md` (`CLAUDE.md` só importa `@AGENTS.md`; usado pelo Claude Code e também pelo **Antigravity**) | Em toda sessão, inteiro |
 | **Morna** | O que algumas tarefas usam: documento de setores, contratos, ADRs, runbooks, questionários e as referências do método (`references/`; o `SKILL.md` entra inteiro quando a skill dispara) | Arquivos próprios, apontados pela camada quente | Só quando a tarefa toca o assunto |
 | **Fria** | O código e os dados | O repositório | Por busca e por trecho, nunca por varredura |
 
 **A camada quente é a mais cara por linha**, porque entra em toda sessão, use-se ou não. Por isso:
 
+- **Sempre gere `AGENTS.md` e `CLAUDE.md`:** todo projeto iniciado ou estruturado pela skill gera
+  os dois arquivos na raiz — `AGENTS.md` como fonte única de verdade e `CLAUDE.md` com `@AGENTS.md`,
+  atendendo tanto o **Claude Code** quanto o **Antigravity** sem duplicar texto.
 - **Só entra o que a maioria das tarefas usa.** O que serve a uma tarefa em dez vai para a camada
   morna, com uma linha de ponteiro no `AGENTS.md`.
 - **Curto**: o alvo é caber numa tela de leitura. Passou disso, procure o que desceu de frequência.

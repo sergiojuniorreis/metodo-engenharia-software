@@ -1,13 +1,15 @@
 """Kit de início de projeto: cria no repositório a estrutura que o método pressupõe.
 
 Cria (sem sobrescrever o que já existe):
-  AGENTS.md, CLAUDE.md                      camada quente do projeto (§18)
+  AGENTS.md, CLAUDE.md                      camada quente (§18; CLAUDE.md serve Claude Code e Antigravity)
   docs/estudo-de-abordagem.md               §3, para preencher
   docs/adr/0001-registro-de-decisoes.md      primeiro ADR
   .github/workflows/ci.yml                  lint + teste da linguagem + segredo no histórico
+  .github/workflows/lint.yml                ESLint + Prettier nos pull requests (TypeScript/JS)
+  .github/dependabot.yml                    mantém GitHub Actions nas versões mais recentes
   .gitignore                                segredos e lixo comum
-  ruff.toml | eslint.config.mjs, .prettierrc.json, .prettierignore
-  docs/lint-e-formatacao.md                 lint e formatação (Python e TypeScript), §14.3
+  ruff.toml | eslint.config.mjs, .prettierrc.json, .prettierignore, .husky/pre-commit, .lintstagedrc.json
+  docs/lint-e-formatacao.md                 lint, formatação e pré-commit (Python e TypeScript), §14.3
 e roda `git init` se a pasta ainda não é repositório.
 
 Uso:
@@ -20,8 +22,10 @@ import sys
 from pathlib import Path
 
 RAIZ_METODO = Path(__file__).resolve().parent.parent
+# GitHub Actions fixadas pela versão mais recente via SHA completo (§17.5, §17.6); conferidas em 2026-12-03.
 GITLEAKS = "gitleaks/gitleaks-action@e0c47f4f8be36e29cdc102c57e68cb5cbf0e8d1e # v3.0.0"
 CHECKOUT = "actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1"
+SETUP_NODE = "actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0"
 
 TESTE = {
     "python": ["if [ -f requirements.txt ]; then python -m pip install -r requirements.txt; fi",
@@ -34,11 +38,12 @@ TESTE = {
     "outra": ["echo 'Defina o comando de teste do projeto neste passo (§5, comando único)' && exit 1"],
 }
 
-# Lint e formatação (§17.9) rodam na CI antes do teste. Versões travadas e conferidas no registro
-# em 2026-11-24; a troca de versão segue o §14.3 e o passo a passo em docs/lint-e-formatacao.md.
+# Lint, formatação e pré-commit (§17.9). Versões travadas e conferidas no registro em 2026-11-24
+# (ruff, eslint, prettier, typescript) e 2026-12-03 (husky, lint-staged). Toda configuração e troca
+# de versão segue o §14.3 e a documentação oficial da versão instalada.
 RUFF = "ruff==0.17.6"
 NPM_LINT = ("eslint@10.15.0 @eslint/js@10.0.1 typescript-eslint@8.74.0 "
-            "typescript@6.0.3 prettier@3.10.1")  # typescript-eslint 8.74 pede typescript <6.1
+            "typescript@6.0.3 prettier@3.10.1 husky@9.1.7 lint-staged@17.6.3")  # typescript-eslint 8.74 pede typescript <6.1
 LINT = {
     "python": [f"python -m pip install {RUFF}", "ruff check .", "ruff format --check ."],
     "typescript": ["npm run lint"],
@@ -78,6 +83,60 @@ package-lock.json
 # Markdown dos modelos do método: formatá-lo é commit próprio, de nível trivial. Para formatar,
 # tire esta linha e rode `npm run format -- "**/*.md"` num commit só de formatação.
 *.md
+"""
+
+# Formato oficial do Husky v9+: apenas o comando, sem shebang nem husky.sh (depreciados na v9).
+HUSKY_PRE_COMMIT = "npx lint-staged\n"
+
+# Formato oficial do lint-staged v17: roda ESLint (--fix) e Prettier (--write) só nos arquivos em stage.
+# Prettier v3 respeita .prettierignore automaticamente (ex.: *.md ignorado até decisão explícita).
+LINTSTAGEDRC = """{
+  "*.{js,jsx,mjs,cjs,ts,tsx,mts,cts}": [
+    "eslint --fix",
+    "prettier --write"
+  ],
+  "*.{json,css,scss,html,yml,yaml,md}": [
+    "prettier --write"
+  ]
+}
+"""
+
+LINT_PR_WORKFLOW = f"""name: lint
+
+on:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  eslint-prettier:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      # Actions sempre nas versões mais recentes, fixadas por SHA completo (§17.5, §17.6).
+      - uses: {CHECKOUT}
+      - uses: {SETUP_NODE}
+        with:
+          node-version: "24"
+      - name: Instalar dependências
+        run: |
+          if [ -f package.json ]; then npm ci; else echo '::notice::ainda sem package.json: crie o projeto e instale ESLint e Prettier'; fi
+      - name: ESLint
+        run: |
+          if [ -f package.json ]; then npx eslint .; fi
+      - name: Prettier
+        run: |
+          if [ -f package.json ]; then npx prettier --check .; fi
+"""
+
+DEPENDABOT_YML = """# Mantém atualizadas as GitHub Actions fixadas por SHA na CI (§17.5, §17.6).
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
 """
 
 GUIA_LINT_PY = f"""# ruff 0.17.6 — configuração
@@ -123,20 +182,34 @@ Custo e licença: gratuito, MIT.
 3. Confira: `python -m ruff --version` falha com `No module named ruff`.
 """
 
-GUIA_LINT_TS = f"""# ESLint 10.15.0 + Prettier 3.10.1 — configuração
+GUIA_LINT_TS = f"""# ESLint 10.15.0 + Prettier 3.10.1 + Husky 9.1.7 + lint-staged 17.6.3 — configuração
 
 Para que serve aqui: o ESLint acha erro provável e fronteira quebrada (import proibido); o Prettier
-formata. Cada um faz uma coisa, sem regra de estilo brigando entre eles.
-Por que não a alternativa: Biome junta os dois numa ferramenta; fica o par ESLint + Prettier porque é
-o que o §16.6 do método já indica. Projeto que preferir Biome troca pelo §14.3.
-Onde roda: na máquina do dev e na CI (`npm run lint`, antes do `npm test`).
-Quem opera: quem altera código (`engenheiro-full-stack`); o auditor confere o código de saída.
-Custo e licença: gratuitos, MIT (ESLint, typescript-eslint, Prettier) e Apache-2.0 (TypeScript).
+formata; o Husky + lint-staged rodam os dois no hook de `pre-commit` apenas nos arquivos em stage,
+antes de o commit nascer. Cada peça faz uma coisa, sem regra de estilo brigando entre elas.
+Por que não a alternativa: Biome junta lint e formatação numa ferramenta; fica ESLint + Prettier +
+Husky + lint-staged porque é o padrão do §16.6/§17.9 do método. Projeto que preferir Biome troca
+pelo §14.3.
+Onde roda: no `pre-commit` local (`npx lint-staged`, via `.husky/pre-commit`), em todo pull request
+pelo GitHub Actions (`.github/workflows/lint.yml`, usando sempre as versões mais recentes das actions
+fixadas por SHA), sob demanda na máquina do dev e na CI (`.github/workflows/ci.yml`, antes do `npm test`).
+Quem opera: quem altera código (`engenheiro-full-stack`); o auditor confere o código de saída, que o
+hook não foi pulado (`--no-verify` é proibido) e que **nunca se faz merge com pull request sujo ou
+com qualquer erro** (§17.5).
+Custo e licença: gratuitos, MIT (ESLint, typescript-eslint, Prettier, Husky, lint-staged) e
+Apache-2.0 (TypeScript).
+
+> **Regra obrigatória (§14.3):** ao ajustar ou atualizar qualquer uma destas ferramentas, confira a
+> versão instalada (`package.json`/`package-lock.json`) e **sempre siga a documentação oficial da
+> versão instalada** (`eslint.org/docs`, `prettier.io/docs`, `typicode.github.io/husky`,
+> `github.com/lint-staged/lint-staged`) — nunca copie sintaxe de versão antiga (ex.: `.eslintrc` no
+> ESLint v9+/v10 ou `husky.sh` no Husky v9+).
 
 ## Pré-requisitos
 
-- Node e npm: `node --version` e `npm --version`.
-- `package.json` na raiz (`npm init -y`, se ainda não existe).
+- Node.js `>=22.22.1` (requisito do `lint-staged@17.6.3`) e npm: `node --version` e `npm --version`.
+- Repositório Git inicializado (`git rev-parse --is-inside-work-tree`) e `package.json` na raiz
+  (`npm init -y`, se ainda não existe).
 
 ## Instalar
 
@@ -145,10 +218,20 @@ Custo e licença: gratuitos, MIT (ESLint, typescript-eslint, Prettier) e Apache-
 
 ## Configurar
 
-- Já criados pelo kit: `eslint.config.mjs`, `.prettierrc.json` (`endOfLine: "auto"` mantém o fim
-  de linha de cada arquivo) e `.prettierignore`.
+- Já criados pelo kit (seguindo a documentação oficial de cada versão):
+  - `eslint.config.mjs` (ESLint v10 flat config com `defineConfig` e `globalIgnores`).
+  - `.prettierrc.json` (`endOfLine: "auto"` mantém o fim de linha de cada arquivo) e `.prettierignore`.
+  - `.husky/pre-commit` (Husky v9+: apenas `npx lint-staged`, sem `husky.sh`).
+  - `.lintstagedrc.json` (lint-staged v17: `eslint --fix` e `prettier --write` nos arquivos em stage).
+  - `.github/workflows/lint.yml` (workflow do GitHub Actions disparado em `pull_request` rodando
+    `npx eslint .` e `npx prettier --check .` com as versões mais recentes das actions fixadas por SHA)
+    e `.github/dependabot.yml` (mantém as actions atualizadas).
 - Em `package.json`, dentro de `"scripts"`:
-  `"lint": "eslint . && prettier --check ."` e `"format": "prettier --write"`.
+  - `"prepare": "husky"`
+  - `"lint": "eslint . && prettier --check ."`
+  - `"format": "prettier --write"`
+- Ative o hook no Git local: `npm run prepare` (equivale a `npx husky`; em projeto sem `.husky/`,
+  a doc oficial do Husky v9 usa `npx husky init`).
 - Regra desligada numa linha só com motivo:
   `// eslint-disable-next-line <regra> -- <motivo>`. Sem motivo, não passa revisão.
 
@@ -156,29 +239,49 @@ Custo e licença: gratuitos, MIT (ESLint, typescript-eslint, Prettier) e Apache-
 
 - `npm run lint` → o ESLint não imprime nada e o Prettier diz
   `All matched files use Prettier code style!`; código de saída 0.
+- `git config core.hooksPath` → `.husky/_`.
+- Teste real do hook: edite um arquivo `.ts`/`.js`, rode `git add <arquivo>` e faça um commit —
+  o Husky dispara `npx lint-staged`, que roda ESLint e Prettier só nos arquivos em stage. Um erro de
+  lint não corrigível aborta o commit com saída diferente de 0.
 
 ## Outra máquina
 
-- `npm ci` instala tudo pelo `package-lock.json`. As configs e a CI vêm pelo repositório.
+- `npm ci` instala as versões exatas pelo `package-lock.json` e dispara `"prepare": "husky"`,
+  ativando o hook `.husky/pre-commit` automaticamente. As configs e a CI vêm pelo repositório.
 
 ## Quando falhar
 
-- `Cannot find package '@eslint/js'` → as dependências não foram instaladas → `npm ci`.
+- `Cannot find package '@eslint/js'` → dependências não instaladas → `npm ci`.
+- Erro de versão do Node ao rodar `lint-staged` → Node abaixo de `22.22.1` → atualize o Node ou
+  ajuste a versão travada seguindo a documentação oficial e o §14.3.
+- O hook de `pre-commit` não roda no commit → `core.hooksPath` não configurado → rode `npm run prepare`.
+- Aviso de `husky.sh` depreciado → arquivo `.husky/pre-commit` no formato antigo do Husky v8 →
+  mantenha apenas `npx lint-staged` conforme a documentação oficial da v9+.
 - O Prettier acusa arquivo → `npm run format -- <arquivos que você tocou>`; reformatação do projeto
   inteiro é commit separado, nunca junto com mudança funcional.
+- O hook bloqueia o commit → corrija a causa do erro de lint; nunca pule com `git commit --no-verify`.
 
 ## Desfazer
 
-1. `npm uninstall eslint @eslint/js typescript-eslint typescript prettier`.
-2. Apague `eslint.config.mjs`, `.prettierrc.json`, `.prettierignore`, este arquivo e os scripts
-   `lint` e `format` do `package.json`; tire o `npm run lint` de `.github/workflows/ci.yml`.
-3. Confira: `npx --no-install eslint --version` falha.
+1. `npm uninstall eslint @eslint/js typescript-eslint typescript prettier husky lint-staged`.
+2. `git config --unset core.hooksPath`.
+3. Apague `eslint.config.mjs`, `.prettierrc.json`, `.prettierignore`, `.husky/pre-commit`,
+   `.lintstagedrc.json`, este arquivo e os scripts `prepare`, `lint` e `format` do `package.json`;
+   tire o `npm run lint` de `.github/workflows/ci.yml`.
+4. Confira: `npx --no-install eslint --version` e `npx --no-install husky --version` falham.
 """
 
 ARQUIVOS_LINT = {
     "python": {"ruff.toml": RUFF_TOML, "docs/lint-e-formatacao.md": GUIA_LINT_PY},
-    "typescript": {"eslint.config.mjs": ESLINT_CONFIG, ".prettierrc.json": PRETTIERRC,
-                   ".prettierignore": PRETTIERIGNORE, "docs/lint-e-formatacao.md": GUIA_LINT_TS},
+    "typescript": {
+        "eslint.config.mjs": ESLINT_CONFIG,
+        ".prettierrc.json": PRETTIERRC,
+        ".prettierignore": PRETTIERIGNORE,
+        ".husky/pre-commit": HUSKY_PRE_COMMIT,
+        ".lintstagedrc.json": LINTSTAGEDRC,
+        ".github/workflows/lint.yml": LINT_PR_WORKFLOW,
+        "docs/lint-e-formatacao.md": GUIA_LINT_TS,
+    },
 }
 
 GITIGNORE = """# Segredos e ambiente (§14.6 item 7)
@@ -246,6 +349,12 @@ def ci_yml(linguagem):
                     f"else echo '::notice::ainda sem {arquivos.split()[0]}: crie o projeto e o primeiro teste'; fi"]
     # Bloco literal: comando com ": " (ex.: o ::notice::) em escalar simples quebra o YAML.
     passos = "\n".join(f"      - run: |\n          {cmd}" for cmd in comandos)
+    setup_runtime = ""
+    if linguagem == "typescript":
+        setup_runtime = f"""      - uses: {SETUP_NODE}
+        with:
+          node-version: "24"
+"""
     return f"""name: ci
 
 on:
@@ -263,7 +372,7 @@ jobs:
       - uses: {CHECKOUT}
         with:
           fetch-depth: 0
-{passos}
+{setup_runtime}{passos}
       - name: Segredo no histórico inteiro
         uses: {GITLEAKS}
         env:
@@ -311,6 +420,7 @@ def main(argv=None):
         "docs/estudo-de-abordagem.md": estudo.replace("<projeto>", a.nome),
         "docs/adr/0001-registro-de-decisoes.md": ADR,
         ".github/workflows/ci.yml": ci_yml(a.linguagem),
+        ".github/dependabot.yml": DEPENDABOT_YML,
         ".gitignore": GITIGNORE,
     }
     if a.linguagem == "python":

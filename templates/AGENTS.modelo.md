@@ -1,6 +1,6 @@
 <!--
-Modelo de AGENTS.md — a camada quente do projeto (§18). Copie para a raiz como AGENTS.md e crie
-um CLAUDE.md com uma única linha: @AGENTS.md
+Modelo de AGENTS.md — a camada quente do projeto (§18). Todo projeto gera sempre AGENTS.md e
+CLAUDE.md (com uma única linha: @AGENTS.md), usado pelo Claude Code e também pelo Antigravity.
 Este arquivo entra inteiro em TODA sessão: só fatos que a maioria das tarefas usa, curto, sem
 explicação (o porquê mora no ADR) e sem copiar regras do método. Apague este comentário.
 -->
@@ -60,3 +60,4 @@ modelo sem ofuscação. Texto que vai a terceiro: `<regra>`.
 - <idioma>; não inventar número ("não medi" é resposta).
 - Apagar arquivo ou mexer fora do projeto: listar caminho e motivo e esperar o "sim".
 - Commit e push só com a ordem do dono.
+- **Nunca fazer merge quando o pull request estiver sujo ou com algum erro** (todos os checks verdes e sem conflitos, §17.5).

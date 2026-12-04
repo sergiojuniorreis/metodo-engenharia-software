@@ -21,8 +21,8 @@ backend, frontend, mobile, desktop, infraestrutura, dados, IA aplicada (RAG, age
 integrações, extensões de navegador, bibliotecas e CLIs.
 
 Está escrito no formato **skill** (`SKILL.md` + `references/`), para ser carregado por um agente de
-IA como o Claude Code. Também serve como guia de equipe: as regras são as mesmas para quem escreve
-o código, seja gente ou modelo.
+IA como o Claude Code ou o Antigravity. Também serve como guia de equipe: as regras são as mesmas
+para quem escreve o código, seja gente ou modelo.
 
 - **Estudo de abordagem antes do código**, com as quatro análises do escopo (paradigma de IA, rede
   neural, linear ou não linear, movimentos assíncronos).
@@ -33,8 +33,8 @@ o código, seja gente ou modelo.
   rollback.
 - **Dados pessoais por classe e fronteira de confiança**: entrada de fora é hostil até prova em
   contrário.
-- **Contexto sem desperdício**: o `AGENTS.md` do projeto vira um cache curto; o detalhe se lê só
-  quando a tarefa pede.
+- **Contexto sem desperdício**: todo projeto gera sempre `AGENTS.md` (cache curto) e `CLAUDE.md`
+  (`@AGENTS.md`, usável pelo Claude Code e pelo Antigravity); o detalhe se lê só quando a tarefa pede.
 - **Nove especialidades e oito agentes de desenvolvimento**: arquitetura, full stack, dados, IA
   aplicada, DevOps/SRE, cibersegurança, governança, qualidade e testes.
 
@@ -115,7 +115,7 @@ não no `AGENTS.md` do projeto, que é o cache curto do projeto (§18).
 
 | Comando | O que faz | Quando |
 |---|---|---|
-| `/iniciar <pasta> <nome> <linguagem>` | Cria `AGENTS.md`, `CLAUDE.md`, CI com teste e segredo, pasta de ADR e o estudo de abordagem para preencher | Repositório novo |
+| `/iniciar <pasta> <nome> <linguagem>` | Cria sempre `AGENTS.md` e `CLAUDE.md` (Claude Code e Antigravity), CI com teste, segredo e ações nas versões mais recentes (+ Dependabot), lint + pré-commit e workflow de PR (`.github/workflows/lint.yml` em TS/JS: Husky + `lint-staged` + ESLint + Prettier seguindo a doc oficial da versão instalada), ADR e estudo de abordagem | Repositório novo |
 | `/estudo <descrição>` | Estudo de abordagem do §3 no porte certo; para nas decisões do dono; não escreve código | Antes da primeira linha de um projeto ou de uma mudança de rumo |
 | `/mudanca <o que mudar>` | Classifica o nível (trivial, padrão, alto risco), escreve a âncora, responde a pauta por gatilho, teste vermelho → verde, relatório do nível | Toda alteração de código |
 | `/entrega` | Confere diff, suíte e varreduras e monta o relatório antes do commit | Antes de cada commit |

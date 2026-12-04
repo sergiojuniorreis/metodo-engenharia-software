@@ -160,3 +160,10 @@ ele serve para conferir de onde vem uma regra.
 - Fowler, M. *The Practical Test Pyramid* (martinfowler.com).
 - Claessen, K.; Hughes, J. *QuickCheck*. ICFP 2000 — teste baseado em propriedade.
 - Jia, Y.; Harman, M. *An Analysis and Survey of the Development of Mutation Testing*. IEEE TSE, 2011.
+
+## §17.9 — Ferramentas de prova, lint e pré-commit
+
+- ESLint. *Official Documentation — Configuration Files (Flat Config)* (eslint.org/docs).
+- Prettier. *Official Documentation — Pre-commit Hook* (prettier.io/docs/precommit).
+- Husky. *Official Documentation — Get Started (v9+)* (typicode.github.io/husky).
+- lint-staged. *Official Documentation* (github.com/lint-staged/lint-staged).

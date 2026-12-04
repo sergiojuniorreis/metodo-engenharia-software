@@ -23,6 +23,9 @@ Contribuições são bem-vindas, com uma condição: **elas seguem o próprio m�
 
    Os dois têm de sair com código 0. Mudança que altera comportamento do agente roda também os
    evals afetados (`evals/README.md`) e relata GANHOU × PERDEU.
+   **Nunca faça merge quando o pull request estiver sujo ou com algum erro** (todos os checks da CI
+   precisam estar verdes e sem conflitos, §17.5), e mantenha as GitHub Actions sempre nas versões
+   mais recentes fixadas por SHA.
 8. **Atualize o `CHANGELOG.md`** na seção "Não lançado".
 9. **Português do Brasil**, tom direto, sem jargão desnecessário.
 

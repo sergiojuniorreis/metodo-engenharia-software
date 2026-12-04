@@ -234,6 +234,37 @@ def checar_segredos():
                 falhas.append(f"{p.relative_to(RAIZ)}:{n}: padrão de segredo (valor não impresso)")
 
 
+def checar_padroes_obrigatorios():
+    """Garante regras estruturais que a skill e o kit devem sempre preservar (§14.3, §17.5, §17.9, §18)."""
+    ferr = ler(RAIZ / "references" / "14-3-4-ferramenta-agentes.md").lower()
+    if "documentação oficial" not in ferr or "versão instalada" not in ferr:
+        falhas.append("references/14-3-4-ferramenta-agentes.md: §14.3 deve exigir a documentação oficial da versão instalada")
+    ling = ler(RAIZ / "references" / "17-especialidades" / "ferramentas-por-linguagem.md").lower()
+    for termo, rotulo in [("husky", "Husky"), ("lint-staged", "lint-staged"),
+                          ("eslint", "ESLint"), ("prettier", "Prettier"),
+                          (".github/workflows/lint.yml", ".github/workflows/lint.yml"),
+                          ("pull_request", "pull_request"),
+                          ("documentação oficial", "documentação oficial")]:
+        if termo not in ling:
+            falhas.append(f"references/17-especialidades/ferramentas-por-linguagem.md: falta {rotulo} no §17.9")
+    devops = ler(RAIZ / "references" / "17-especialidades" / "devops-sre.md").lower()
+    if "versões mais recentes" not in devops:
+        falhas.append("references/17-especialidades/devops-sre.md: §17.5 deve exigir versões mais recentes das actions")
+    if "merge" not in devops or "sujo" not in devops:
+        falhas.append("references/17-especialidades/devops-sre.md: §17.5 deve proibir merge com pull request sujo ou com erro")
+    ctx = ler(RAIZ / "references" / "18-contexto-cache.md").lower()
+    for termo, rotulo in [("agents.md", "AGENTS.md"), ("claude.md", "CLAUDE.md"), ("antigravity", "Antigravity")]:
+        if termo not in ctx:
+            falhas.append(f"references/18-contexto-cache.md: falta {rotulo} no §18")
+    modelo = ler(RAIZ / "templates" / "AGENTS.modelo.md").lower()
+    for termo, rotulo in [("claude.md", "CLAUDE.md"), ("antigravity", "Antigravity"), ("sujo", "regra de pull request sujo")]:
+        if termo not in modelo:
+            falhas.append(f"templates/AGENTS.modelo.md: falta {rotulo} no modelo")
+    agents_raiz = RAIZ / "AGENTS.md"
+    if not agents_raiz.exists() or "sujo" not in ler(agents_raiz).lower() or "merge" not in ler(agents_raiz).lower():
+        falhas.append("AGENTS.md: deve existir e proibir merge com pull request sujo ou com erro")
+
+
 checar_referencias()
 checar_caminhos()
 checar_agentes()
@@ -244,6 +275,7 @@ checar_instalacao()
 checar_redefinicoes()
 checar_controle()
 checar_segredos()
+checar_padroes_obrigatorios()
 
 if falhas:
     print("\n".join(falhas))

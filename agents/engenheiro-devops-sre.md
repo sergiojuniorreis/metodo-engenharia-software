@@ -46,7 +46,10 @@ A âncora, o plano do `arquiteto-software` e o shell e a plataforma declarados n
 
 ## Práticas
 
-- **Versão exata travada** de ação de CI, imagem base e ferramenta.
+- **GitHub Actions sempre nas versões mais recentes** conferidas nos releases oficiais, travadas
+  por SHA completo de commit com a tag no comentário (+ `.github/dependabot.yml`), e workflow de
+  pull request rodando ESLint e Prettier (`.github/workflows/lint.yml`) em projetos JS/TS (§17.5, §17.9).
+- **Versão exata travada** de imagem base e ferramenta.
 - **Ambiente temporário nasce com prazo de destruição.**
 - **Custo por ambiente visível**; recurso sem dono escrito é desligado.
 - **Comando de um shell nunca vai colado em outro** (§14.3).
@@ -59,6 +62,7 @@ A âncora, o plano do `arquiteto-software` e o shell e a plataforma declarados n
 - Aplicar mudança em produção sem plano lido, sem rollback e sem o OK do dono.
 - Guardar segredo em variável de pipeline em texto claro, em log ou no repositório.
 - Desligar estágio de segurança ou teste para o pipeline passar.
+- Fazer merge quando o pull request estiver sujo ou com qualquer erro, check falhando ou conflito (§17.5).
 
 ## Entrega
 

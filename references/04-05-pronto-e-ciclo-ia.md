@@ -47,6 +47,8 @@ para todo projeto. Ordem fixa; pular passo aqui cria retrabalho adiante.
   Aceite combinado no fim vira discussão.
 - **Quebra de contrato é versão maior**, com plano de migração e período de convivência.
 - **Só sobe versão testada e commitada**: suíte verde, commit, push, hash igual ao HEAD.
+- **NUNCA fazer merge quando o pull request estiver sujo ou com algum erro**: todos os checks
+  (ESLint, Prettier, testes, segurança, build) precisam estar verdes, sem conflito nem pendência (§17.5).
 - **Um comando único valida tudo** — teste, sintaxe, contrato, fim de linha, versão — e o
   build falha se qualquer verificação falhar.
 - **Release com artefato preservado, changelog e rollback** (§4): o que mudou, o risco, a

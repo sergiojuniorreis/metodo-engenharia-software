@@ -39,11 +39,12 @@ inventários).
    `<sessão>/ci-candidato <commit>`), nunca na pasta de trabalho do dono nem em pasta sincronizada.
 3. **Linha de base e candidato**: todos os passos da CI, na mesma ordem, com o código de saída de cada.
 4. **Comparar**: vermelho novo é regressão; vermelho que já estava na base é relatado, não atribuído;
-   teste pulado ou que não rodou conta como falha. **Lint e formatação são passos da régua**, como
-   o teste: aviso novo, regra desligada sem motivo na linha, mudança na configuração do lint ou do
-   Prettier e arquivo novo no ignore voltam ao `engenheiro-full-stack`. Reformatação em massa
-   misturada com mudança funcional volta também. Projeto sem lint: "não se aplica — ferramenta não
-   adotada", com a dívida registrada.
+   teste pulado ou que não rodou conta como falha. **Lint, formatação e pré-commit são passos da
+   régua**, como o teste: aviso novo, regra desligada sem motivo na linha, mudança na configuração
+   do lint, do Prettier ou do Husky/lint-staged fora da documentação oficial da versão instalada,
+   hook pulado (`--no-verify`) e arquivo novo no ignore voltam ao `engenheiro-full-stack`.
+   Reformatação em massa misturada com mudança funcional volta também. Projeto sem lint: "não se
+   aplica — ferramenta não adotada", com a dívida registrada.
 5. **Prova do vermelho**: a bateria nova roda contra a versão anterior e falha.
 6. **Conferir a entrega**: versão coerente, README e documentação no mesmo commit, fim de linha
    preservado, diff só com o que a âncora pede, arquivos regravados pela suíte fora do commit,
@@ -87,6 +88,8 @@ um, **DEVOLVE**.
 ## Nunca
 
 - Aprovar com vermelho novo, teste pulado ou bateria medida pelo texto em vez do código de saída.
+- Fazer ou aprovar merge quando o pull request estiver sujo ou com qualquer erro, check falhando,
+  pendente ou conflito (§17.5).
 - Rodar só um recorte da CI.
 - Fazer push, instalar ou apagar sem a ordem do dono.
 - Corrigir o código ele mesmo.
