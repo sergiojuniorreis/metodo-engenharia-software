@@ -6,6 +6,28 @@ muda) sobe o primeiro número.
 
 ## [Não lançado]
 
+### Adicionado
+
+- **Workflow do GitHub Actions para ESLint e Prettier nos pull requests** (`.github/workflows/lint.yml`)
+  e `.github/dependabot.yml` no kit de início (`scripts/iniciar_projeto.py`), usando sempre as
+  **versões mais recentes das GitHub Actions** fixadas por SHA completo (`actions/checkout` v7.0.1,
+  `actions/setup-node` v7.2.0, `gitleaks/gitleaks-action` v3.0.0 — conferidas em 2026-12-03).
+- **Regra estrita contra merge de pull request sujo ou com erro** (§5, §17.5, `auditor-entrega`,
+  `engenheiro-devops-sre`, `templates/AGENTS.modelo.md`, `AGENTS.md`, `CONTRIBUTING.md`,
+  `scripts/validar.py` e testes): nunca fazer merge com check falhando, pendente ou conflito.
+- **Hook de pré-commit com Husky + `lint-staged` (ESLint + Prettier)** no kit de início (`/iniciar`,
+  `scripts/iniciar_projeto.py`) para projetos TypeScript/JavaScript: gera `.husky/pre-commit`
+  (formato oficial v9+ apenas com `npx lint-staged`, sem `husky.sh` depreciado) e `.lintstagedrc.json`
+  rodando `eslint --fix` e `prettier --write` nos arquivos em stage, com versões travadas
+  (`husky@9.1.7`, `lint-staged@17.6.3`) e passo a passo §14.3 em `docs/lint-e-formatacao.md`.
+- **Regra de documentação oficial da versão instalada** (§14.3, §17.9, `engenheiro-full-stack`,
+  `auditor-entrega` e `scripts/validar.py`): toda ferramenta deve ser configurada seguindo a
+  documentação oficial da versão instalada, nunca sintaxe antiga de memória.
+- **Compatibilidade explícita de `CLAUDE.md` com Antigravity** (§18, `templates/AGENTS.modelo.md`,
+  `/iniciar`, `README.md`, `SKILL.md` e testes): todo projeto gera sempre `AGENTS.md` e `CLAUDE.md`
+  (`@AGENTS.md`), usável tanto pelo Claude Code quanto pelo Antigravity; adicionados também
+  `AGENTS.md` e `CLAUDE.md` na raiz do repositório do método.
+
 ### Mudado
 
 - **§14.2 (`references/14-portao.md`)**: explicita que a âncora, o nível (§14.0) e os gatilhos da pauta (§14.6) devem ser **exibidos ao dev antes da primeira edição** (nunca mantidos apenas no raciocínio interno).

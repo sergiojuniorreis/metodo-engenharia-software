@@ -151,6 +151,54 @@ class Validador(unittest.TestCase):
         p.write_text(t.replace("Nível        trivial — ", "Nivel trivial "), encoding="utf-8")
         self.reprova("relatório curto")
 
+    def test_ferramenta_sem_regra_de_documentacao_oficial(self):
+        p = self.raiz / "references" / "14-3-4-ferramenta-agentes.md"
+        t = p.read_text(encoding="utf-8")
+        p.write_text(re.sub(r"(?i)documentação oficial", "guia informal", t), encoding="utf-8")
+        self.reprova("documentação oficial")
+
+    def test_ferramentas_por_linguagem_sem_husky_lint_staged(self):
+        p = self.raiz / "references" / "17-especialidades" / "ferramentas-por-linguagem.md"
+        t = p.read_text(encoding="utf-8")
+        p.write_text(re.sub(r"(?i)husky|lint-staged", "outro-hook", t), encoding="utf-8")
+        self.reprova("Husky")
+
+    def test_contexto_sem_antigravity_no_claude_md(self):
+        p = self.raiz / "references" / "18-contexto-cache.md"
+        t = p.read_text(encoding="utf-8")
+        p.write_text(re.sub(r"(?i)antigravity", "outro-editor", t), encoding="utf-8")
+        self.reprova("Antigravity")
+
+    def test_modelo_agents_sem_claude_md_e_antigravity(self):
+        p = self.raiz / "templates" / "AGENTS.modelo.md"
+        t = p.read_text(encoding="utf-8")
+        p.write_text(re.sub(r"(?i)antigravity", "outro-editor", t), encoding="utf-8")
+        self.reprova("Antigravity")
+
+    def test_devops_sem_regra_de_merge_com_pr_sujo(self):
+        p = self.raiz / "references" / "17-especialidades" / "devops-sre.md"
+        t = p.read_text(encoding="utf-8")
+        p.write_text(re.sub(r"(?i)sujo", "incompleto", t), encoding="utf-8")
+        self.reprova("pull request sujo")
+
+    def test_devops_sem_versoes_mais_recentes_actions(self):
+        p = self.raiz / "references" / "17-especialidades" / "devops-sre.md"
+        t = p.read_text(encoding="utf-8")
+        p.write_text(re.sub(r"(?i)versões mais recentes", "versões antigas", t), encoding="utf-8")
+        self.reprova("versões mais recentes")
+
+    def test_ferramentas_sem_workflow_pr_eslint_prettier(self):
+        p = self.raiz / "references" / "17-especialidades" / "ferramentas-por-linguagem.md"
+        t = p.read_text(encoding="utf-8")
+        p.write_text(t.replace(".github/workflows/lint.yml", "outro-arquivo.yml"), encoding="utf-8")
+        self.reprova("lint.yml")
+
+    def test_agents_projeto_sem_regra_de_merge_sujo(self):
+        p = self.raiz / "AGENTS.md"
+        t = p.read_text(encoding="utf-8")
+        p.write_text(re.sub(r"(?i)sujo", "incompleto", t), encoding="utf-8")
+        self.reprova("pull request sujo")
+
 
 if __name__ == "__main__":
     unittest.main()

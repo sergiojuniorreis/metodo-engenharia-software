@@ -17,7 +17,7 @@ arquivo da linha — nunca a pasta inteira (§18).
 |---|---|---|
 | Alteração **padrão** ou **alto risco** — antes da primeira edição. Trivial: basta o portão abaixo | **§14** | `14-portao.md` |
 | Estudo, decisão de desenho ou de uma via, revisão; regras que valem sempre e conduta com o dono | §2 · §13 | `02-13-regras-e-conduta.md` |
-| Ferramenta nova, agentes, passo mecânico que se repete | §14.3 · §14.4 | `14-3-4-ferramenta-agentes.md` |
+| Ferramenta nova (doc oficial da versão), agentes, passo mecânico | §14.3 · §14.4 | `14-3-4-ferramenta-agentes.md` |
 | Pauta de segurança: detalhe e evidência de cada item | §14.6 | `14-6-pauta-seguranca.md` |
 | Projeto novo, mudança de rumo, reparo; linguagem e stack; as quatro análises | §3 | `03-estudo-de-abordagem.md` |
 | "Está pronto?" · construir skill, agente, RAG ou prompt de decisão | §4 · §5 | `04-05-pronto-e-ciclo-ia.md` |
@@ -44,13 +44,13 @@ arquivo da linha — nunca a pasta inteira (§18).
 | Modelagem de ameaça, varredura de segredo, dependências | §17.6 | `17-especialidades/ciberseguranca.md` |
 | ADR, dívida, LGPD, inventário de IA, licenças, evidência | §17.7 | `17-especialidades/governanca.md` |
 | Que teste escrever, mutação, revisão de código | §17.8 | `17-especialidades/qualidade-testes.md` |
-| Comando de cada prova (teste, lint, mutação, auditoria) por linguagem | §17.9 | `17-especialidades/ferramentas-por-linguagem.md` |
-| Preparar o `AGENTS.md`; contexto gasto com o que o projeto sabe | §18 | `18-contexto-cache.md` |
+| Provas por linguagem (teste, lint, Husky/lint-staged, mutação) | §17.9 | `17-especialidades/ferramentas-por-linguagem.md` |
+| `AGENTS.md` e `CLAUDE.md` (Claude/Antigravity); cache de contexto | §18 | `18-contexto-cache.md` |
 | Conferir de onde vem uma regra | — | `fontes.md` |
 
 - **Comandos:** `/iniciar` cria a estrutura, `/estudo` faz o §3, `/mudanca` passa pelo §14 no
   nível certo, `/entrega` confere antes do commit. Agentes em `agents/README.md`; modelos
-  em `templates/`; o fluxo inteiro em `exemplos/exemplo-completo.md`.
+  em `templates/`; fluxo em `exemplos/exemplo-completo.md`.
 - **Contexto:** leia o `PERFIL.md` da pasta da skill, se existir (padrões do dono); o `AGENTS.md`
   do projeto **vence** o perfil. Palavra de domínio fica num dos dois, nunca no núcleo. Comece
   pelo cache do projeto, busque antes de ler, não releia o que não mudou (§18).

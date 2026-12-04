@@ -8,7 +8,8 @@ from pathlib import Path
 
 SCRIPT = Path(__file__).resolve().parent.parent / "scripts" / "iniciar_projeto.py"
 ESPERADOS = ["AGENTS.md", "CLAUDE.md", "docs/estudo-de-abordagem.md",
-             "docs/adr/0001-registro-de-decisoes.md", ".github/workflows/ci.yml", ".gitignore"]
+             "docs/adr/0001-registro-de-decisoes.md", ".github/workflows/ci.yml",
+             ".github/dependabot.yml", ".gitignore"]
 
 
 def rodar(pasta, *args):
@@ -72,15 +73,54 @@ class Kit(unittest.TestCase):
 
     def test_typescript_nasce_com_eslint_e_prettier(self):
         self.assertEqual(rodar(self.pasta, "--nome", "T", "--linguagem", "typescript").returncode, 0)
-        for rel in ["eslint.config.mjs", ".prettierrc.json", ".prettierignore", "docs/lint-e-formatacao.md"]:
+        for rel in [
+            "eslint.config.mjs",
+            ".prettierrc.json",
+            ".prettierignore",
+            ".husky/pre-commit",
+            ".lintstagedrc.json",
+            ".github/workflows/lint.yml",
+            ".github/dependabot.yml",
+            "docs/lint-e-formatacao.md",
+        ]:
             self.assertTrue((self.pasta / rel).exists(), rel)
         prettierrc = json.loads((self.pasta / ".prettierrc.json").read_text(encoding="utf-8"))
         self.assertEqual(prettierrc["endOfLine"], "auto")  # não reescreve o fim de linha do arquivo
+        hook = (self.pasta / ".husky/pre-commit").read_text(encoding="utf-8")
+        self.assertIn("npx lint-staged", hook)
+        self.assertNotIn("husky.sh", hook)  # formato v9 oficial não usa husky.sh (depreciado)
+        lint_staged = json.loads((self.pasta / ".lintstagedrc.json").read_text(encoding="utf-8"))
+        comandos_ts = next(v for k, v in lint_staged.items() if "ts" in k)
+        self.assertTrue(any("eslint" in c for c in comandos_ts), comandos_ts)
+        self.assertTrue(any("prettier" in c for c in comandos_ts), comandos_ts)
+        lint_wf = (self.pasta / ".github/workflows/lint.yml").read_text(encoding="utf-8")
+        self.assertIn("pull_request:", lint_wf)
+        self.assertIn("actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1", lint_wf)
+        self.assertIn("actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0", lint_wf)
+        self.assertIn("npx eslint .", lint_wf)
+        self.assertIn("npx prettier --check .", lint_wf)
         ci = (self.pasta / ".github/workflows/ci.yml").read_text(encoding="utf-8")
+        self.assertIn("actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0", ci)
         self.assertLess(ci.index("npm run lint"), ci.index("npm test"))
+        dependabot = (self.pasta / ".github/dependabot.yml").read_text(encoding="utf-8")
+        self.assertIn("github-actions", dependabot)
         guia = (self.pasta / "docs/lint-e-formatacao.md").read_text(encoding="utf-8")
         self.assertIn("prettier@", guia)
         self.assertIn("eslint@", guia)
+        self.assertIn("husky@", guia)
+        self.assertIn("lint-staged@", guia)
+        self.assertIn('"prepare": "husky"', guia)
+        self.assertIn(".github/workflows/lint.yml", guia)
+        self.assertIn("documentação oficial", guia.lower())
+
+    def test_sempre_gera_agents_e_claude_md_em_todas_as_linguagens(self):
+        for ling in ["python", "typescript", "java", "go", "csharp", "rust", "outra"]:
+            with self.subTest(ling=ling):
+                pasta = Path(self._tmp.name) / f"ctx-{ling}"
+                self.assertEqual(rodar(pasta, "--nome", "Ctx", "--linguagem", ling).returncode, 0)
+                self.assertTrue((pasta / "AGENTS.md").exists(), f"AGENTS.md ausente em {ling}")
+                self.assertTrue((pasta / "CLAUDE.md").exists(), f"CLAUDE.md ausente em {ling}")
+                self.assertEqual((pasta / "CLAUDE.md").read_text(encoding="utf-8"), "@AGENTS.md\n")
 
     def test_ci_e_yaml_valido_em_todas_as_linguagens(self):
         # Escalar simples com ": " no meio é mapeamento aninhado: o YAML não abre e a CI não roda.
@@ -88,18 +128,22 @@ class Kit(unittest.TestCase):
             with self.subTest(ling=ling):
                 pasta = Path(self._tmp.name) / f"yaml-{ling}"
                 self.assertEqual(rodar(pasta, "--nome", "Y", "--linguagem", ling).returncode, 0)
-                ci = (pasta / ".github/workflows/ci.yml").read_text(encoding="utf-8")
-                for linha in ci.splitlines():
-                    if linha.strip().startswith("- run: ") and linha.strip() != "- run: |":
-                        valor = linha.strip()[len("- run: "):]
-                        self.assertNotIn(": ", valor, linha)
-                        self.assertNotIn(" #", valor, linha)
+                for wf in (pasta / ".github/workflows").glob("*.yml"):
+                    conteudo = wf.read_text(encoding="utf-8")
+                    for linha in conteudo.splitlines():
+                        if linha.strip().startswith("- run: ") and linha.strip() != "- run: |":
+                            valor = linha.strip()[len("- run: "):]
+                            self.assertNotIn(": ", valor, f"{wf.name}: {linha}")
+                            self.assertNotIn(" #", valor, f"{wf.name}: {linha}")
 
     def test_lint_so_onde_ha_config(self):
         pasta = Path(self._tmp.name) / "go"
         self.assertEqual(rodar(pasta, "--nome", "G", "--linguagem", "go").returncode, 0)
         self.assertFalse((pasta / "ruff.toml").exists())
         self.assertFalse((pasta / ".prettierrc.json").exists())
+        self.assertFalse((pasta / ".husky/pre-commit").exists())
+        self.assertFalse((pasta / ".lintstagedrc.json").exists())
+        self.assertFalse((pasta / ".github/workflows/lint.yml").exists())
         self.assertFalse((pasta / "docs/lint-e-formatacao.md").exists())
 
     def test_nao_sobrescreve(self):

@@ -36,21 +36,24 @@ A âncora, o setor nomeado, o plano do `arquiteto-software` e, quando há, o des
 5. **Mudança mínima**, dentro do setor; um passo lógico por vez, com sintaxe e teste a cada passo.
 6. **Enxugar**: sem código morto, sem duplicar o que o projeto já tem, sem dependência nova fora do
    §14.3.
-6a. **Lint e formatação** (§17.9), com o comando do projeto (ex.: `ruff check .` e
-   `ruff format --check .`; `npm run lint`, que roda ESLint e `prettier --check`):
+6a. **Lint, formatação e pré-commit** (§17.9), com o comando do projeto (ex.: `ruff check .` e
+   `ruff format --check .`; `npm run lint`, que roda ESLint e `prettier --check`) e o hook de
+   pré-commit (em JS/TS, **Husky + lint-staged** rodando ESLint e Prettier nos arquivos em stage),
+   seguindo sempre a **documentação oficial da versão instalada** (§14.3):
    - **Na linha de base**, rode o lint e anote os avisos que já existiam. Eles são pré-existentes e
      não entram no diff.
    - **A cada passo**, o lint roda junto com a sintaxe e o teste. Aviso novo se conserta na causa,
      não se cala.
    - **Prettier só nos arquivos que você tocou**: `npx prettier --write <arquivos>` (ou
-     `npm run format -- <arquivos>`), seguido de `prettier --check`. Nunca rode `--write` no
+     `npm run format -- <arquivos>`), seguido de `prettier --check`; no commit, o `lint-staged`
+     garante que apenas os arquivos em stage passam por ESLint e Prettier. Nunca rode `--write` no
      projeto inteiro junto com mudança funcional. Reformatação em massa é commit próprio, de nível
      trivial.
    - **Regra desligada numa linha** só com o motivo na própria linha
      (`// eslint-disable-next-line <regra> -- <motivo>`, `# noqa: <código> — <motivo>`).
-   - **Projeto sem lint**: a linha do relatório diz "não se aplica — ferramenta não adotada" e a
-     dívida fica registrada. A ferramenta entra pelo §14.3, com o guia `docs/lint-e-formatacao.md`
-     que o `/iniciar` gera.
+   - **Projeto sem lint ou pré-commit**: a linha do relatório diz "não se aplica — ferramenta não
+     adotada" e a dívida fica registrada. A ferramenta entra pelo §14.3, seguindo a documentação
+     oficial da versão instalada e o guia `docs/lint-e-formatacao.md` que o `/iniciar` gera.
 7. **Desempenho**: nada de leitura repetida em laço, N+1, expressão regular recompilada, chamada
    externa que cache ou lote resolvem. Ganho alegado com o número antes e depois (§10).
 8. **Log completo**: todo erro com contexto e identificador da execução; nenhum `catch` mudo; item com
@@ -80,8 +83,9 @@ A âncora, o setor nomeado, o plano do `arquiteto-software` e, quando há, o des
 - Editar fora do setor nomeado ou sem âncora.
 - Pôr palavra de domínio no núcleo.
 - Desligar, pular ou afrouxar teste para passar.
-- Desligar regra de lint, mexer na configuração do lint ou do Prettier ou pôr arquivo no ignore
-  para passar.
+- Desligar regra de lint, mexer na configuração do lint ou do Prettier, pôr arquivo no ignore ou
+  pular hook de pré-commit (`--no-verify`) para passar.
+- Configurar ferramenta fora da documentação oficial da versão instalada (§14.3).
 - Chamar rota fora do contrato documentado do sistema externo (§7).
 - Gravar segredo em arquivo versionado.
 - Fazer commit ou push sem a ordem do dono.

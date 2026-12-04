@@ -29,6 +29,11 @@ Quando falhar    sintoma → causa provável → o que fazer
 Desfazer         comandos de remoção e como confirmar que voltou ao estado anterior
 ```
 
+- **Documentação oficial da versão instalada:** antes de configurar, gerar arquivo de configuração
+  ou escrever comando de qualquer ferramenta (linter, formatador, hook de pré-commit, framework,
+  SDK ou CLI), confira a versão instalada (ou fixada no lockfile/projeto) e **siga sempre a
+  documentação oficial daquela versão exata**. Nunca copie sintaxe de versão antiga de memória
+  (ex.: `.eslintrc` em ESLint v9+/v10 ou `husky.sh` em Husky v9+).
 - **Cada comando foi executado** no ambiente real, com a saída conferida. O que não foi
   executado vem marcado **NÃO EXECUTADO — motivo**.
 - **No shell e no sistema declarados no projeto** (ou no `PERFIL.md`); sem declaração,

@@ -24,10 +24,18 @@ necessidade, no §10.
 | Build | Artefato com versão, hash e lista do que leva (§14.6 item 8) | Bloqueia |
 | Deploy | Homologação → produção, com verificação de saúde | Reverte sozinho |
 
-- **Dependências e ações da CI travadas por versão ou hash.**
+- **Dependências e ações da CI sempre nas versões mais recentes publicadas**, conferidas nos
+  releases oficiais (§14.3) e travadas por SHA de commit com a tag no comentário (§17.6), mantidas
+  em dia com `.github/dependabot.yml` (`package-ecosystem: github-actions`).
+- **Workflow de lint e formatação nos pull requests**: projetos TypeScript/JavaScript criam sempre
+  um workflow do GitHub Actions (`.github/workflows/lint.yml`, disparado em `pull_request`) que
+  executa as verificações de ESLint e Prettier (§17.9).
 - **Credencial da CI com escopo mínimo**, de vida curta quando a plataforma oferece (identidade
   federada no lugar de chave fixa).
-- **Branch principal protegida**: só entra com CI verde e revisão (§5).
+- **Branch principal protegida — NUNCA fazer merge com pull request sujo ou com erro**: nenhum
+  merge acontece com verificação vermelha, pendente ou pulada (ESLint, Prettier, testes, segurança,
+  build), conflito de merge ou árvore suja (§5). Corrige-se na branch do PR até todos os checks
+  ficarem verdes antes de qualquer merge.
 
 ## Deploy e release
 
