@@ -191,7 +191,7 @@ def checar_instalacao():
         if guarda not in secao:
             falhas.append(f"README.md: instalação sobrescreve o PERFIL.md (falta a guarda `{guarda}`)")
     copias = "\n".join(l for l in secao.splitlines() if l.startswith(("cp ", "Copy-Item ")))
-    for script in ("iniciar_projeto.py", "medir_contexto.py", "detectar_linguagem.py"):
+    for script in ("iniciar_projeto.py", "medir_contexto.py", "detectar_linguagem.py", "orquestrar_fatias.py"):
         if f"/scripts/{script}" not in copias or f"\\scripts\\{script}" not in copias:
             falhas.append(f"README.md: a instalação não instala scripts/{script} nos dois blocos")
 
@@ -240,6 +240,14 @@ def checar_padroes_obrigatorios():
     ferr = norm(RAIZ / "references" / "14-3-4-ferramenta-agentes.md")
     if "documentação oficial" not in ferr or "versão instalada" not in ferr:
         falhas.append("references/14-3-4-ferramenta-agentes.md: §14.3 deve exigir a documentação oficial da versão instalada")
+    for termo, rotulo in [("background", "execução em background"),
+                          ("orquestrar_fatias.py", "scripts/orquestrar_fatias.py"),
+                          ("testes sequentes", "entrega compilada pronta para testes sequentes")]:
+        if termo not in ferr:
+            falhas.append(f"references/14-3-4-ferramenta-agentes.md: §14.4 deve prever {rotulo}")
+    ag_readme = norm(RAIZ / "agents" / "README.md")
+    if "background" not in ag_readme or "testes sequentes" not in ag_readme:
+        falhas.append("agents/README.md: deve prever múltiplos agentes em background compilando para testes sequentes")
     ling = norm(RAIZ / "references" / "17-especialidades" / "ferramentas-por-linguagem.md")
     for termo, rotulo in [("husky", "Husky"), ("lint-staged", "lint-staged"),
                           ("eslint", "ESLint"), ("prettier", "Prettier"),

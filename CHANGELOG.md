@@ -8,6 +8,14 @@ muda) sobe o primeiro número.
 
 ### Adicionado
 
+- **Execução em background via script Python temporário e múltiplos agentes por especialista**
+  (`scripts/orquestrar_fatias.py`, `tests/test_orquestrar_fatias.py`, §14.4, `agents/README.md`,
+  §18, `README.md`, `AGENTS.md`, `scripts/validar.py`): dimensiona múltiplos agentes do mesmo
+  especialista conforme o porte do serviço (`pequeno`, `medio`, `grande`), valida fatias expressas
+  disjuntas sem sobreposição, executa workers em paralelo fora da sessão principal gravando logs
+  em disco (`estado.json`, `manifesto.json`), compila em `resultado-compilado.json` com resumo de
+  1 linha para economizar tokens/contexto, limpa descartáveis de forma idempotente no sucesso e
+  entrega pronto para o método entrar com os testes sequentes.
 - **Detecção automática de linguagem e ferramentas equivalentes em todas as 9 linguagens**
   (`scripts/detectar_linguagem.py`, `scripts/iniciar_projeto.py`, §17.9, §17.5, agentes, comandos,
   `README.md`, `scripts/validar.py` e testes): identifica automaticamente Python, TypeScript/JS,

@@ -135,6 +135,41 @@ isso à mão, comando por comando, lendo a saída inteira, enche o contexto e mu
   a cada auditoria; saída de comando de centenas de linhas no contexto.
 - **Medir:** tokens por entrega antes e depois (§18, "Medir"); sem medição, "não medido".
 
+### Execução em background com script Python temporário e múltiplos agentes por especialista
+
+Quando o serviço é médio ou grande (vários módulos, arquivos ou frentes independentes) e mantê-lo
+inteiro na sessão principal consumiria contexto e tokens sem ganho de qualidade, o método **tira o
+trabalho pesado da sessão principal**, executa em **background** por script Python temporário
+(`scripts/orquestrar_fatias.py` ou script descartável na pasta temporária da tarefa) e **traz de
+volta para a sessão somente o resultado compilado** (`resultado-compilado.json` + 1 linha de
+resumo), pronto para o método entrar com os **testes sequentes** (suíte inteira, lint/pré-commit e
+auditoria §14.1/§14.5):
+
+- **Mais de um agente por especialista conforme o porte do serviço** (veja a tabela em
+  `agents/README.md`):
+  - **Pequeno** (1 arquivo ou escopo que cabe na sessão): 0 ou 1 agente — sem orquestrador.
+  - **Médio** (2–4 fatias independentes): até **2 agentes do mesmo especialista**, cada um com
+    escopo disjunto explícito.
+  - **Grande / lote / multi-módulo** (5+ fatias independentes): **2 a N agentes do mesmo
+    especialista** (teto padrão 4 por especialista, ajustável no plano com o OK do dev), cada um
+    recebendo **expressamente no contexto** a sua fatia de arquivos/módulos sem sobreposição.
+- **Fatiamento expresso e disjunto obrigatório:** nenhum par de agentes paralelos pode editar o
+  mesmo arquivo (`scripts/orquestrar_fatias.py` valida e recusa sobreposição com código `2`). Quem
+  precisa escrever trabalha em arquivos disjuntos ou em `git worktree` isolado.
+- **Fora da sessão para economizar tokens sem perder qualidade:** cada worker grava stdout/stderr
+  inteiros apenas em `<pasta-tarefa>/logs/<id>.log` (nunca despejados na sessão principal); o
+  orquestrador grava `estado.json` de forma atômica, registra tudo no `manifesto.json` e compila
+  em `resultado-compilado.json` (`pronto_para_testes: true|false`, arquivos compilados, falhas com
+  trecho curto e caminho do log).
+- **Compilação e entrega pronta para os testes sequentes:** só quando `pronto_para_testes: true`
+  (todas as fatias concluídas e integradas sem conflito) a sessão principal recebe o compilado
+  enxuto e entra com os **testes sequentes** (suíte completa, lint/formatação da linguagem via
+  `scripts/detectar_linguagem.py`, revisão em cinco eixos e relatório §14). Se qualquer fatia
+  falhou (`pronto_para_testes: false`), os logs são preservados para diagnóstico e nada sobe.
+- **Segurança da execução:** scripts temporários rodam comandos como lista `argv` (`shell=False`,
+  nunca concatenação de string em shell) e a limpeza no fim apaga apenas itens `descartavel`
+  listados no `manifesto.json` dentro da pasta temporária da tarefa.
+
 ### Temporário com ciclo de vida: serve à tarefa, sai quando ela termina
 
 Arquivo temporário existe para economizar token enquanto o processo corre: o resultado de um

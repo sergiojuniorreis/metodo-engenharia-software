@@ -88,21 +88,35 @@ Todo agente devolve **conclusão em até 20 linhas, depois a evidência** (arqui
 código de saída, trecho curto). Sem despejo de arquivo nem de log inteiro. A conclusão é afirmação:
 quem recebe confere a evidência antes de agir (§14.4).
 
-## Vários agentes da mesma especialidade
+## Vários agentes da mesma especialidade (background e compilação)
 
-Dividir uma frente grande entre agentes iguais (um módulo por agente, por exemplo) só funciona com
-coordenação:
+Quando o serviço é maior do que cabe num único especialista sem inflar a sessão principal, aloque
+**mais de um agente do mesmo especialista conforme o porte**, rode as fatias em **background**
+(via `scripts/orquestrar_fatias.py` ou script Python temporário na pasta da tarefa, §14.4) e
+**compile tudo** antes de devolver à sessão principal para os **testes sequentes**:
+
+| Porte do serviço | Agentes por especialista | Execução |
+|---|---|---|
+| **Pequeno** (1 arquivo / escopo curto) | 0 ou 1 | Direto na sessão principal |
+| **Médio** (2–4 fatias independentes) | Até 2 do mesmo especialista | Paralelo / background com fatias disjuntas |
+| **Grande** (5+ módulos ou lote grande) | 2 a 4 (ou teto declarado no plano) | Background via `scripts/orquestrar_fatias.py` + compilação final |
+
+Regras obrigatórias de coordenação:
 
 - **Uma âncora só para todos**, entregue com o mesmo texto; nenhum agente a reescreve para si.
-- **Fatias sem sobreposição**, escritas: o que é de cada um e o que é do outro. Quem precisa mexer
-  na fatia alheia para e avisa.
-- **Quadro comum**: um arquivo por tarefa na pasta da sessão, onde cada agente registra antes e
-  depois o que vai fazer, o que fez, o que decidiu e o que descobriu que afeta os outros.
-- **Mensagem pela sessão principal**, que repassa a todos com o texto igual.
-- **Agentes que escrevem trabalham em cópias isoladas** (ex.: git worktree) e a junção é feita numa
-  cópia só, com a suíte inteira depois de juntar.
-- **Conferência cruzada no fim**: mesma regra escrita do mesmo jeito, mesmo nome, nenhum teste de um
-  quebrando o do outro.
+- **Fatias expressas e sem sobreposição**: o contexto de cada agente lista exatamente quais
+  arquivos/módulos ele possui e o que é fora da fatia (`scripts/orquestrar_fatias.py` reprova
+  sobreposição com código `2`). Quem precisa mexer na fatia alheia para e avisa.
+- **Background com economia de contexto**: logs completos ficam em disco na pasta temporária da
+  tarefa (`estado.json`, `manifesto.json`, `logs/`); volta para a sessão principal apenas o
+  `resultado-compilado.json` e o resumo curto (≤ 20 linhas), sem despejo de log.
+- **Agentes que escrevem trabalham em arquivos disjuntos ou cópias isoladas** (ex.: `git worktree`)
+  e a junção/compilação gera um único estado pronto (`pronto_para_testes: true`).
+- **Entrada dos testes sequentes**: após tudo compilado e conferido cruzadamente (mesma regra,
+  mesmos nomes, zero conflito), a sessão principal / método entra com os **testes sequentes**
+  (lint/formatação e suíte inteira da linguagem, auditoria §14.1 e relatório §14.5).
+- **Quadro comum e mensagem pela sessão principal**: descobertas que afetam outros agentes são
+  registradas no quadro da tarefa e repassadas com o texto igual.
 
 ## Ao acionar um agente
 
