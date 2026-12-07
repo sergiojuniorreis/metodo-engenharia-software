@@ -55,6 +55,20 @@ para quem escreve o código, seja gente ou modelo.
   Python 3 puro (0 dependências externas), somente leitura por padrão (`mes_status`,
   `mes_detect_stack`, `mes_get_rules`, `mes_select_tools`, `mes_context_budget`,
   `mes_delivery_gate`) com `mes_run_checks` opt-in, cache local e fallback integral para CLI/Skill.
+- **Suporte nativo ao Google Antigravity (`.agents/`)**: além do Claude Code (`CLAUDE.md`,
+  `commands/`, `agents/`), o repositório entrega a estrutura nativa pronta em `.agents/` — skill
+  principal e comandos `/iniciar`, `/estudo`, `/mudanca` e `/entrega` em `.agents/skills/`, os 8
+  subagentes adaptados em `.agents/agents/` e `.agents/mcp_config.json` (STDIO somente leitura).
+  Veja [instalação e uso no Antigravity](#1-google-antigravity-agy-cli--ide).
+- **Evolução, ADRs e provas medidas (`evolucao/`)**: diagnóstico das fases 0–6, decisões de
+  arquitetura ([ADR-001](evolucao/adr/0001-diretorio-evolucao.md),
+  [ADR-002](evolucao/adr/0002-concorrencia-agentes.md),
+  [ADR-003](evolucao/adr/0003-arquitetura-mes-mcp.md)),
+  [matriz de compatibilidade](evolucao/matriz-compatibilidade.md),
+  [avaliação de perfis e MCPs](evolucao/avaliacao-mcps-e-perfis.md),
+  [Design Engineering proporcional (§16.6.9)](evolucao/design-engineering.md) e
+  [benchmark determinístico + empacotamento](evolucao/relatorio-fase6-benchmark-e-empacotamento.md)
+  — tudo indexado em [`evolucao/README.md`](evolucao/README.md).
 - **Escada de componentes**: comece simples, ache o gargalo, ponha o menor componente que o resolve.
 - **Definição de pronto com evidência**, idempotência, memória com TTL, observabilidade, release e
   rollback.
@@ -335,10 +349,11 @@ flowchart LR
 | §17.8 | [`qualidade-testes.md`](references/17-especialidades/qualidade-testes.md) | Que teste prova o quê, mutação, revisão |
 | §17.9 | [`ferramentas-por-linguagem.md`](references/17-especialidades/ferramentas-por-linguagem.md) | Qual comando roda cada prova, por linguagem |
 
-### Agentes (`agents/`)
+### Agentes (`agents/` e `.agents/agents/`)
 
-Oito especialistas para o Claude Code, cada um com frente, modelo e formato de saída próprios.
-O padrão é zero agente: mudança trivial não aciona nenhum. Fluxo e devoluções em
+Oito especialistas para o Claude Code (`agents/`) e seus equivalentes nativos para o Google
+Antigravity (`.agents/agents/`), cada um com frente e formato de saída próprios. O padrão é zero
+agente: mudança trivial não aciona nenhum. Fluxo e devoluções em
 [`agents/README.md`](agents/README.md).
 
 <details>
@@ -348,6 +363,8 @@ O padrão é zero agente: mudança trivial não aciona nenhum. Fluxo e devoluç�
 metodo-engenharia-software/
 ├── SKILL.md                     núcleo e roteamento
 ├── PERFIL.modelo.md             contexto opcional da equipe
+├── AGENTS.md · CLAUDE.md        regras do repositório (Antigravity e Claude Code)
+├── .agents/                     estrutura nativa do Google Antigravity (skills/, agents/, mcp_config.json)
 ├── references/                  §2–§18, carregados sob demanda
 │   ├── 02-13-regras-e-conduta.md  regras que valem sempre e conduta com o dono
 │   ├── 14-portao.md             portão em 3 níveis + resumo da pauta
@@ -356,13 +373,15 @@ metodo-engenharia-software/
 │   ├── 17-especialidades/       por disciplina
 │   ├── 18-contexto-cache.md     cache de conhecimento do projeto
 │   └── fontes.md                fontes externas
-├── agents/                      8 agentes + fluxo
-├── commands/                    /iniciar, /estudo, /mudanca, /entrega
-├── templates/                   AGENTS.md, estudo, ADR, relatório, questionário, manifesto
+├── agents/                      8 agentes do Claude Code + fluxo
+├── commands/                    /iniciar, /estudo, /mudanca, /entrega (Claude Code)
+├── templates/                   AGENTS.md, DESIGN.md, estudo, ADR, relatório, questionário, manifesto
+├── evolucao/                    ADRs, matriz de compatibilidade, perfis MCP, Design Engineering e benchmarks
+├── extensions/mes-mcp/          extensão opcional MES-MCP STDIO (Python 3 stdlib, read-only por padrão)
 ├── exemplos/                    o fluxo inteiro num caso fictício
 ├── evals/                       cenários que provam o efeito da skill
 ├── scripts/                     validar.py · iniciar_projeto.py · detectar_linguagem.py · orquestrar_fatias.py · medir_contexto.py
-├── tests/                       testes do validador e do kit
+├── tests/                       testes do validador, kit, detector, orquestrador e Antigravity
 └── CHANGELOG.md · CONTRIBUTING.md · SECURITY.md · LICENSE · LICENSE-CODE
 ```
 
