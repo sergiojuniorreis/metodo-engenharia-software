@@ -19,10 +19,15 @@ Antes de criar novos agentes, auditamos a cobertura existente em `references/16-
 
 ## Fluxo proporcional por complexidade (quando houver projeto com UI)
 
+O fluxo completo, a persistência canônica em `DESIGN.md` (`templates/DESIGN.modelo.md`), a
+separação entre achados objetivos e juízos estéticos e os recursos opcionais (UI/UX Pro Max e
+Impeccable, com fallback honesto) moram na fonte única **`references/16-modulos/front-end.md`
+(§16.6.9)**. Este arquivo registra a decisão da escada §10 (0 agente novo no núcleo).
+
 | Complexidade | Fluxo obrigatório | Ferramentas opcionais (sob demanda) |
 |---|---|---|
 | **Alteração visual pequena** | Reutilizar design system/tokens existentes → validar estados afetados (loading, vazio, erro, sucesso, foco, teclado, responsivo) → testes existentes | Sem prototipagem nem múltiplos agentes |
-| **Interface nova / reformulação** | Requisitos e usuários (§3) → fluxo → protótipo → aprovação do dono → tokens semânticos/componentes → implementação → testes funcional/acessibilidade/visual → auditoria humana | Storybook (estados), Style Dictionary (tokens multiplataforma), Playwright + baseline visual aprovado, axe-core, Lighthouse CI, Penpot/Figma MCP (só se já adotado) |
+| **Interface nova / reformulação** | Requisitos e usuários (§3) → fluxo → alternativas/protótipo → aprovação do dono → `DESIGN.md`/tokens/componentes → implementação → testes funcional/acessibilidade/visual → auditoria (objetivo × estético) | UI/UX Pro Max (consulta), Impeccable (diagnóstico anti-slop), Storybook (estados), Playwright + baseline visual aprovado, axe-core, Lighthouse CI, Penpot/Figma MCP (só se já adotado) |
 
 ## Invariantes de qualidade visual e acessibilidade
 

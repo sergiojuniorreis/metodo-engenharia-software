@@ -15,6 +15,29 @@ sempre passa pelo portão do §14; este setor diz **como escrever bem cada camad
 - **Erro tratado onde se sabe o que fazer com ele**; nos outros pontos, propaga com contexto. Nada
   de `catch` mudo (regra de ouro 6).
 
+### Escada de simplicidade no código
+
+Antes de escrever código novo, percorra esta ordem e pare no primeiro degrau que resolve por
+completo o requisito aprovado (sem criar abstrações especulativas para "um dia"):
+
+1. **Precisa existir?** Não acrescente opção, flag ou camada que o requisito não pediu — sem
+   remover requisito aprovado sob pretexto de simplificação.
+2. **Já existe no projeto?** Reutilize função, componente, contrato e padrão da própria codebase.
+3. **Nativo da plataforma?** Prefira recurso da biblioteca padrão, framework, banco ou runtime
+   antes de reimplementar (um componente canônico do projeto vence o nativo quando existe).
+4. **Dependência já instalada?** Use o que já está no projeto antes de propor dependência nova
+   (§14.3 exige justificativa de manutenção, licença, segurança e custo).
+5. **Mínimo completo e legível:** menor diff completo que preserva contratos, chamadores e
+   clareza — menor custo total e risco, não código criptografado para encurtar linhas.
+6. **Atalho com limite conhecido:** marque no código como `shortcut: <limite>, <quando evoluir>`.
+
+- **Nunca cortar para reduzir LOC:** validação em fronteira de confiança, tratamento de erro que
+  evita perda de dado, segurança, acessibilidade, idempotência, testes em lógica arriscada ou
+  qualquer requisito aprovado. Em projeto grande, preservar fronteiras arquiteturais adequadas
+  (não colapsar em código monolítico em nome da simplicidade).
+- **Decisão trivial** não exige ADR; mudança arquitetural, dependência nova ou risco relevante
+  exigem evidência proporcional (§14.0).
+
 ## Backend e API
 
 - **Validar na borda, confiar no núcleo**: toda entrada externa passa por schema (tipo, faixa,

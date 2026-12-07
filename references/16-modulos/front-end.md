@@ -179,6 +179,49 @@ equivalente que a equipe domine — a regra do repositório vence esta ("Como ca
 **Regra de ouro da stack:** quanto menos peça melhor. Duplicação temporária é mais barata que a
 abstração errada (§2); dependência nova passa pelo teste do §10 e pelo §14.3 antes de entrar.
 
+## §16.6.9 — Design Engineering proporcional, `DESIGN.md` e recursos opcionais
+
+O perfil de Design Engineering atua dentro do §16.6 sem criar agentes extras no núcleo: o
+`engenheiro-full-stack` implementa e o `auditor-entrega` fiscaliza. Um subagente visual só entra
+quando a tarefa exigir direção artística independente (§14.4).
+
+### Seletividade por demanda (zero peso em backend)
+
+| Demanda | Comportamento |
+|---|---|
+| Backend, CLI, infra ou dados sem UI | **Não carrega** §16.6 nem ferramentas visuais |
+| Ajuste de texto, cor ou CSS isolado | Reutiliza padrão vigente e valida proporcionalmente — sem redesign nem protótipo |
+| Nova tela em produto existente | Consulta `DESIGN.md` / design system vigente, usa componentes existentes e valida estados renderizados |
+| Produto novo ou redesign relevante | Fluxo completo abaixo, com 2–3 alternativas justificadas e decisão do dono antes de codar |
+| UI de operação crítica (pagamento, saúde, permissão) | Exige estados de erro, confirmação e recuperação, acessibilidade, segurança e testes de contrato |
+
+### Fluxo visual mínimo e persistência (`DESIGN.md`)
+
+Para criação ou reformulação relevante: **(1) Entender** domínio, usuários, tarefas, marca,
+densidade (ex.: ERP privilegia tabela/produtividade; comercial prioriza comunicação) e estados
+críticos → **(2) Definir** hierarquia e direção artística preservando marca aprovada →
+**(3) Explorar** poucas alternativas (2–3) quando houver escolha relevante → **(4) Persistir**
+decisões canônicas em `DESIGN.md` (modelo em `templates/DESIGN.modelo.md`, referenciado na camada
+morna do `AGENTS.md`, sem duplicar tokens em vários documentos; só criar quando o projeto não
+possuir design system próprio) → **(5) Implementar** com componentes existentes (sem alterar regra
+de negócio, auth ou contrato de API sem autorização) → **(6) Verificar** na interface renderizada
+(normal, vazio, carregando, erro, sucesso, foco, teclado, dados longos, permissões e viewports) →
+**(7) Refinar** avaliando criticamente cada achado → **(8) Auditar** separando **achados
+objetivos** (overflow, contraste, navegação por teclado, performance, regressão funcional) de
+**juízos estéticos** (gradientes, sombras ou cartões não são erros universais — avalie no contexto
+do produto).
+
+### Recursos visuais opcionais (sob demanda, com fallback honesto)
+
+- **UI/UX Pro Max** (MIT, CLI/scripts locais): consulta de padrões, tipografia e paletas por
+  domínio na etapa de definição. **Fallback:** referências do §16.6 e design system do projeto.
+- **Impeccable** (Apache-2.0, CLI/detector determinístico): diagnóstico anti-slop e refinamento
+  em interfaces existentes — métrica diagnóstica, nunca único juiz estético nem substituto de
+  `axe-core`/teclado. **Fallback:** revisão renderizada manual e ferramentas já presentes.
+- **Regra de honestidade:** nenhuma ferramenta externa é obrigatória ou instalada sem autorização
+  (§14.3). Quando indisponível, registre o fallback usado e o que ficou sem verificação — ausência
+  de ferramenta nunca gera aprovação falsa, e baseline visual nunca é regenerada sem revisão.
+
 ## Pauta §14.6
 
 Itens que costumam se aplicar ao front-end:

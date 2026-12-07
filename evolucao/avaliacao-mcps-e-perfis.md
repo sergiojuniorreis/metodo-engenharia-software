@@ -11,7 +11,7 @@ extensão local `extensions/mes-mcp/` funcionam 100% offline.
 | `core` | `scripts/validar.py`, `scripts/detectar_linguagem.py`, `scripts/medir_contexto.py`, Git | `mes-mcp` (STDIO local read-only) |
 | `backend` | CLI de busca/lint/teste da linguagem (§17.9), `ast-grep` CLI | Serena (local) · Context7 (remoto opt-in) |
 | `frontend` | ESLint, Prettier, Vitest, Playwright CLI, axe-core | Chrome DevTools MCP (perfil isolado) · Context7 |
-| `design` | Design tokens versionados, Storybook, Playwright visual | Penpot MCP (self-hosted) ou Figma MCP (só se já usado) |
+| `design` | `DESIGN.md`, design tokens versionados, Playwright visual, `axe-core`; opcionais sob demanda: UI/UX Pro Max (CLI/script), Impeccable (CLI detector) | Penpot MCP (self-hosted) ou Figma MCP (só se já usado) |
 | `qa` | Runners determinísticos na CI (unittest/pytest/vitest/playwright) | Playwright MCP (apenas exploração interativa) |
 | `devops` | `gh` CLI, `gitleaks`, `actionlint`, `trivy` | GitHub MCP (somente leitura por padrão, token mínimo) |
 | `security` | `scripts/validar.py`, `gitleaks`, `semgrep`/`ast-grep`/`trivy` CLI | Sem servidor remoto obrigatório |
@@ -32,6 +32,8 @@ extensão local `extensions/mes-mcp/` funcionam 100% offline.
 | **Figma MCP** | Leitura de design existente no Figma | **Proprietário / remoto** | Limites de plano e token de acesso; nunca obrigatório | Penpot ou tokens locais | **Só se o projeto já usar Figma** |
 | **GitHub MCP** | Issues, PRs, CI | Remoto (API GitHub) | Token de menor privilégio; leitura por padrão; mutações exigem OK do DEV | `gh` CLI já instalada e auditável | **Preferir `gh` CLI** no modo atual |
 | **Google Developer Knowledge MCP** | Documentação Google/Cloud | Remoto (cotas/auth) | Serviço externo; só quando projeto usa stack Google/Cloud | Documentação oficial direta | **Sob demanda** |
+| **UI/UX Pro Max** | Consulta de padrões UI/UX, estilos, paletas e tipografia por domínio | Local (CLI npm / scripts Python) | Licença **MIT** (`nextlevelbuilder/ui-ux-pro-max-skill`); instalar só no ambiente autorizado (§14.3); nunca obrigatório | §16.6 + `DESIGN.md` do projeto | **Opcional sob demanda (perfil `design`)** |
+| **Impeccable** | Detector anti-slop determinístico (sem LLM) e refinamento visual | Local (CLI Node/Rust) | Licença **Apache-2.0** (`pbakaus/impeccable`, preservar `NOTICE.md`); diagnóstico apenas — nunca único juiz estético nem substituto de `axe-core`/teclado | Revisão renderizada + `axe-core` + teclado | **Opcional sob demanda (perfil `design`)** |
 
 ## Evidência do experimento controlado (Gate 3)
 
