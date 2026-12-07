@@ -11,10 +11,11 @@ Claude Code e Antigravity).
 - `templates/AGENTS.modelo.md` ≤ 3.000 caracteres e `scripts/iniciar_projeto.py` gera sempre
   `AGENTS.md` e `CLAUDE.md` sem sobrescrever arquivos existentes — protegido por `tests/test_iniciar_projeto.py`.
 - Regras estruturais (§14.3 documentação oficial da versão instalada, §17.5 versões mais recentes
-  das GitHub Actions e nunca fazer merge com pull request sujo ou com erro, §17.9 Husky +
-  `lint-staged` e `.github/workflows/lint.yml` com ESLint e Prettier em pull requests, §18
-  `AGENTS.md` + `CLAUDE.md` para Claude Code e Antigravity) — protegidas por `scripts/validar.py`
-  e `tests/test_validar.py`.
+  das GitHub Actions, proteção de branch na `main`, Pull Request obrigatório sem push direto na
+  `main`, testes locais antes do commit, CI do GitHub 100% verde após todo push e nunca fazer merge
+  com pull request sujo ou com erro, §17.9 Husky + `lint-staged` e `.github/workflows/lint.yml` com
+  ESLint e Prettier em pull requests, §18 `AGENTS.md` + `CLAUDE.md` para Claude Code e Antigravity)
+  — protegidas por `scripts/validar.py` e `tests/test_validar.py`.
 - Repositório do método exige apenas Python 3 (biblioteca padrão) — sem `package.json`/`node_modules` na raiz.
 
 ## Comandos
@@ -60,7 +61,10 @@ varrem árvore e histórico). `PERFIL.md` local fica fora do git (`.gitignore`).
 
 - Português do Brasil; não inventar número, versão ou evidência ("não medi" é resposta).
 - Exibir nível (§14.0), âncora (§14.2) e pauta por gatilho (§14.6) antes da primeira edição.
-- **IMPORTANTE — NUNCA fazer merge quando o pull request estiver sujo ou com algum erro** (todos os
-  checks da CI — `validar.py`, `unittest`, `gitleaks` — verdes e sem conflitos, §17.5).
+- **IMPORTANTE — Pull Request obrigatório e NUNCA fazer merge com PR sujo ou com erro**: proibido
+  commit ou push direto na `main`; rodar `validar.py` e `unittest` 100% verdes localmente antes do
+  commit, abrir PR em branch própria, aguardar todos os checks da CI no GitHub (`validar` —
+  `validar.py`, `unittest`, `gitleaks`) 100% verdes após todo push e sem conflitos, com proteção de
+  branch ativa na `main` (§17.5).
 - GitHub Actions sempre nas versões mais recentes publicadas, fixadas por SHA completo (`.github/dependabot.yml` mantém atualizadas).
 - Commit e push só com a ordem do dono.

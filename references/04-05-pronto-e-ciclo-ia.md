@@ -46,9 +46,12 @@ para todo projeto. Ordem fixa; pular passo aqui cria retrabalho adiante.
 - **Critério de aceite escrito antes de começar** — em número e no ambiente do cliente.
   Aceite combinado no fim vira discussão.
 - **Quebra de contrato é versão maior**, com plano de migração e período de convivência.
-- **Só sobe versão testada e commitada**: suíte verde, commit, push, hash igual ao HEAD.
+- **Só sobe versão testada e commitada via Pull Request**: testes e lint/pré-commit 100% verdes
+  localmente antes do commit, branch própria (proibido push direto na `main`), push e checks da CI
+  do GitHub 100% verdes após todo push, hash igual ao HEAD (§17.5).
 - **NUNCA fazer merge quando o pull request estiver sujo ou com algum erro**: todos os checks
-  (ESLint, Prettier, testes, segurança, build) precisam estar verdes, sem conflito nem pendência (§17.5).
+  (ESLint, Prettier, testes, segurança, build) precisam estar 100% verdes após todo push, sem
+  conflito nem pendência, com proteção de branch ativa na `main` (§17.5).
 - **Um comando único valida tudo** — teste, sintaxe, contrato, fim de linha, versão — e o
   build falha se qualquer verificação falhar.
 - **Release com artefato preservado, changelog e rollback** (§4): o que mudou, o risco, a

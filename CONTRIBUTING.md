@@ -21,10 +21,12 @@ Contribuições são bem-vindas, com uma condição: **elas seguem o próprio m�
    python -m unittest discover -s tests
    ```
 
-   Os dois têm de sair com código 0. Mudança que altera comportamento do agente roda também os
-   evals afetados (`evals/README.md`) e relata GANHOU × PERDEU.
-   **Nunca faça merge quando o pull request estiver sujo ou com algum erro** (todos os checks da CI
-   precisam estar verdes e sem conflitos, §17.5), e mantenha as GitHub Actions sempre nas versões
+   Os dois têm de sair com código 0 **localmente antes do commit**. Mudança que altera comportamento
+   do agente roda também os evals afetados (`evals/README.md`) e relata GANHOU × PERDEU.
+   Toda entrega entra na `main` exclusivamente via branch própria e **Pull Request** (proibido push
+   direto na `main`, protegido por proteção de branch no GitHub). **Nunca faça merge quando o pull
+   request estiver sujo ou com algum erro**: aguarde todos os checks da CI no GitHub ficarem 100%
+   verdes **após todo push** e sem conflitos (§17.5), mantendo as GitHub Actions sempre nas versões
    mais recentes fixadas por SHA.
 8. **Atualize o `CHANGELOG.md`** na seção "Não lançado".
 9. **Português do Brasil**, tom direto, sem jargão desnecessário.

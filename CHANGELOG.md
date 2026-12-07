@@ -8,6 +8,12 @@ muda) sobe o primeiro número.
 
 ### Adicionado
 
+- **Fluxo obrigatório de Pull Request e proteção de branch na `main`** (§5, §17.5, `auditor-entrega`,
+  `engenheiro-devops-sre`, `/entrega`, `templates/AGENTS.modelo.md`, `AGENTS.md`, `CONTRIBUTING.md`,
+  `.github/PULL_REQUEST_TEMPLATE.md`, `scripts/iniciar_projeto.py`, `scripts/validar.py` e testes):
+  proíbe commit/push direto na `main`, exige testes e lint/pré-commit 100% verdes localmente antes
+  do commit, exige todos os checks da CI do GitHub 100% verdes após todo push antes de qualquer
+  merge e documenta/trava a ativação de proteção de branch na `main`.
 - **Workflow do GitHub Actions para ESLint e Prettier nos pull requests** (`.github/workflows/lint.yml`)
   e `.github/dependabot.yml` no kit de início (`scripts/iniciar_projeto.py`), usando sempre as
   **versões mais recentes das GitHub Actions** fixadas por SHA completo (`actions/checkout` v7.0.1,

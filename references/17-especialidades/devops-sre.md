@@ -32,10 +32,17 @@ necessidade, no §10.
   executa as verificações de ESLint e Prettier (§17.9).
 - **Credencial da CI com escopo mínimo**, de vida curta quando a plataforma oferece (identidade
   federada no lugar de chave fixa).
-- **Branch principal protegida — NUNCA fazer merge com pull request sujo ou com erro**: nenhum
-  merge acontece com verificação vermelha, pendente ou pulada (ESLint, Prettier, testes, segurança,
-  build), conflito de merge ou árvore suja (§5). Corrige-se na branch do PR até todos os checks
-  ficarem verdes antes de qualquer merge.
+- **Branch principal protegida e Pull Request obrigatório — proibido push direto na `main` e NUNCA
+  fazer merge com pull request sujo ou com erro**:
+  - **Fluxo obrigatório em todo commit e push**: (1) rodar testes, lint/formatação e hook de
+    pré-commit 100% verdes **localmente antes do commit**; (2) trabalhar em branch própria e abrir
+    **Pull Request** (proibido commit ou push direto na `main`); (3) aguardar **todos os checks da
+    CI no GitHub 100% verdes após todo push** (ESLint, Prettier, testes, segurança, build), sem
+    pendências nem conflito de merge (§5), antes de qualquer merge na `main`.
+  - **Proteção de branch ativa no GitHub** (`Branch protection` / `Ruleset` na `main`): exigir Pull
+    Request, status checks obrigatórios com branch atualizada (`strict`), `enforce_admins` ativo e
+    bloqueio de force-push e deleção. Corrige-se na branch do PR até todos os checks ficarem 100%
+    verdes antes de qualquer merge.
 
 ## Deploy e release
 

@@ -158,6 +158,20 @@ class Kit(unittest.TestCase):
         r = rodar(self.pasta, "--nome", "X", "--linguagem", "cobol")
         self.assertNotEqual(r.returncode, 0)
 
+    def test_kit_exige_pr_obrigatorio_e_protecao_main(self):
+        for ling in ["typescript", "python"]:
+            with self.subTest(ling=ling):
+                pasta = Path(self._tmp.name) / f"pr-{ling}"
+                self.assertEqual(rodar(pasta, "--nome", "P", "--linguagem", ling).returncode, 0)
+                agents = (pasta / "AGENTS.md").read_text(encoding="utf-8").lower()
+                self.assertIn("push direto", agents)
+                self.assertIn("após todo push", agents)
+                guia = (pasta / "docs/lint-e-formatacao.md").read_text(encoding="utf-8").lower()
+                self.assertIn("proteção de branch", guia)
+                self.assertIn("push direto", guia)
+                self.assertIn("após todo push", guia)
+                self.assertIn("antes do commit", guia)
+
 
 if __name__ == "__main__":
     unittest.main()

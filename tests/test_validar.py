@@ -199,6 +199,44 @@ class Validador(unittest.TestCase):
         p.write_text(re.sub(r"(?i)sujo", "incompleto", t), encoding="utf-8")
         self.reprova("pull request sujo")
 
+    def test_devops_sem_proibicao_de_push_direto_na_main(self):
+        p = self.raiz / "references" / "17-especialidades" / "devops-sre.md"
+        t = p.read_text(encoding="utf-8")
+        p.write_text(re.sub(r"(?i)push direto", "envio comum", t), encoding="utf-8")
+        self.reprova("push direto")
+
+    def test_devops_sem_regra_de_protecao_de_branch_e_ci_pos_push(self):
+        p = self.raiz / "references" / "17-especialidades" / "devops-sre.md"
+        t = p.read_text(encoding="utf-8")
+        t = re.sub(r"(?i)proteção de branch", "regra informal", t)
+        t = re.sub(r"(?i)após todo push", "eventualmente", t)
+        p.write_text(t, encoding="utf-8")
+        self.reprova("proteção de branch")
+
+    def test_modelo_agents_sem_pr_obrigatorio_e_ci_pos_push(self):
+        p = self.raiz / "templates" / "AGENTS.modelo.md"
+        t = p.read_text(encoding="utf-8")
+        t = re.sub(r"(?i)push direto", "envio comum", t)
+        t = re.sub(r"(?i)após todo push", "eventualmente", t)
+        p.write_text(t, encoding="utf-8")
+        self.reprova("push direto")
+
+    def test_agents_projeto_sem_pr_obrigatorio_e_ci_pos_push(self):
+        p = self.raiz / "AGENTS.md"
+        t = p.read_text(encoding="utf-8")
+        t = re.sub(r"(?i)push direto", "envio comum", t)
+        t = re.sub(r"(?i)após todo push", "eventualmente", t)
+        p.write_text(t, encoding="utf-8")
+        self.reprova("push direto")
+
+    def test_entrega_sem_pr_obrigatorio_e_ci_pos_push(self):
+        p = self.raiz / "commands" / "entrega.md"
+        t = p.read_text(encoding="utf-8")
+        t = re.sub(r"(?i)push direto", "envio comum", t)
+        t = re.sub(r"(?i)após todo push", "eventualmente", t)
+        p.write_text(t, encoding="utf-8")
+        self.reprova("commands/entrega.md")
+
 
 if __name__ == "__main__":
     unittest.main()
