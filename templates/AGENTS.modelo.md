@@ -56,6 +56,7 @@ modelo sem ofuscação. Texto que vai a terceiro: `<regra>`.
 | Detalhe dos setores | `<docs/setores.md>` |
 | Decisões de arquitetura | `<docs/adr/>` |
 | Processo de versão e release | `<docs/release.md>` |
+| Identidade visual e UI (se houver interface) | `DESIGN.md` |
 | <processo raro: criar módulo, migrar dado> | `<docs/…>` |
 
 ## Regras do dono

@@ -14,6 +14,12 @@ ambiente e **indisponível**, conforme evidências reais da Fase 0 (2026-12-06).
 
 ## Limitações conhecidas de governança (A08)
 
+- **Descoberta de `DESIGN.md` e perfil visual (§16.6.9):** o ponteiro vive na camada morna do
+  `AGENTS.md` (carregado em projetos com UI). Clientes sem carregamento automático de skills
+  dependem da leitura do `AGENTS.md` e do fallback CLI (`mes_get_rules`). Ferramentas visuais
+  opcionais (UI/UX Pro Max, Impeccable, Playwright) não são instaladas automaticamente e têm
+  fallback honesto quando ausentes.
+
 - Em repositórios com **um único mantenedor**, o GitHub Environment `aprovacao-merge` opera com
   `prevent_self_review: false` e `can_admins_bypass: true`; a trava exige ação humana explícita no
   PR, mas não impede autoaprovação por ausência de segunda conta revisora.

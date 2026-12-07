@@ -34,8 +34,9 @@ A âncora, o setor nomeado, o plano do `arquiteto-software` e, quando há, o des
    de CI local do projeto, quando existir (§14.4), lendo o JSON e não a saída.
 4. **Teste vermelho primeiro**, com o caso real; vê-lo falhar.
 5. **Mudança mínima**, dentro do setor; um passo lógico por vez, com sintaxe e teste a cada passo.
-6. **Enxugar**: sem código morto, sem duplicar o que o projeto já tem, sem dependência nova fora do
-   §14.3.
+6. **Enxugar (escada de simplicidade do §17.2):** reutilizar o que já existe, preferir nativo e
+   dependência instalada, sem abstração especulativa nem código morto, sem dependência nova fora do
+   §14.3 — **nunca** cortando validação de borda, segurança, acessibilidade, testes ou contratos.
 6a. **Lint, formatação e pré-commit por linguagem** (§17.9): identifique primeiro a linguagem do
    projeto (`scripts/detectar_linguagem.py`) e use a ferramenta correta da linguagem (Python: Ruff +
    `pre-commit`; TS/JS: ESLint + Prettier + Husky + `lint-staged`; Java/Kotlin: Spotless/ktlint +
