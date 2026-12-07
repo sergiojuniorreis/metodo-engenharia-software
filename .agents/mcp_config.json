@@ -1,0 +1,14 @@
+{
+  "mcpServers": {
+    "mes": {
+      "command": "python",
+      "args": [
+        "-I",
+        "extensions/mes-mcp/mes_mcp/__main__.py",
+        "--workspace",
+        ".",
+        "--serve"
+      ]
+    }
+  }
+}
