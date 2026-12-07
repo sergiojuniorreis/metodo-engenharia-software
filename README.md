@@ -68,7 +68,7 @@ git clone --depth 1 --branch v1.7.0 https://github.com/sergiojuniorreis/metodo-e
 S=~/.claude/skills/metodo-engenharia-software
 mkdir -p "$S/scripts" ~/.claude/commands
 cp -r /tmp/mes/SKILL.md /tmp/mes/PERFIL.modelo.md /tmp/mes/references /tmp/mes/agents       /tmp/mes/templates /tmp/mes/exemplos "$S/"
-cp /tmp/mes/scripts/iniciar_projeto.py /tmp/mes/scripts/medir_contexto.py /tmp/mes/scripts/detectar_linguagem.py "$S/scripts/"
+cp /tmp/mes/scripts/iniciar_projeto.py /tmp/mes/scripts/medir_contexto.py /tmp/mes/scripts/detectar_linguagem.py /tmp/mes/scripts/orquestrar_fatias.py "$S/scripts/"
 cp /tmp/mes/commands/*.md ~/.claude/commands/
 [ -f "$S/PERFIL.md" ] || cp "$S/PERFIL.modelo.md" "$S/PERFIL.md"   # só na 1ª vez: atualizar não apaga o perfil
 rm -rf /tmp/mes
@@ -83,7 +83,7 @@ $skill = Join-Path $HOME '.claude\skills\metodo-engenharia-software'
 $cmds = Join-Path $HOME '.claude\commands'
 New-Item -ItemType Directory -Force "$skill\scripts", $cmds | Out-Null
 Copy-Item -Recurse -Force "$tmp\SKILL.md", "$tmp\PERFIL.modelo.md", "$tmp\references", "$tmp\agents", "$tmp\templates", "$tmp\exemplos" $skill
-Copy-Item -Force "$tmp\scripts\iniciar_projeto.py", "$tmp\scripts\medir_contexto.py", "$tmp\scripts\detectar_linguagem.py" "$skill\scripts"
+Copy-Item -Force "$tmp\scripts\iniciar_projeto.py", "$tmp\scripts\medir_contexto.py", "$tmp\scripts\detectar_linguagem.py", "$tmp\scripts\orquestrar_fatias.py" "$skill\scripts"
 Copy-Item -Force "$tmp\commands\*.md" $cmds
 if (-not (Test-Path "$skill\PERFIL.md")) { Copy-Item "$skill\PERFIL.modelo.md" "$skill\PERFIL.md" }  # só na 1ª vez
 Remove-Item -Recurse -Force $tmp
@@ -207,7 +207,7 @@ metodo-engenharia-software/
 ├── templates/                   AGENTS.md, estudo, ADR, relatório, questionário, manifesto
 ├── exemplos/                    o fluxo inteiro num caso fictício
 ├── evals/                       cenários que provam o efeito da skill
-├── scripts/                     validar.py · iniciar_projeto.py · detectar_linguagem.py · medir_contexto.py
+├── scripts/                     validar.py · iniciar_projeto.py · detectar_linguagem.py · orquestrar_fatias.py · medir_contexto.py
 ├── tests/                       testes do validador e do kit
 └── CHANGELOG.md · CONTRIBUTING.md · SECURITY.md · LICENSE · LICENSE-CODE
 ```

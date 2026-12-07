@@ -26,6 +26,7 @@ Claude Code e Antigravity).
 | Rodar toda a suíte | `python -I -m unittest discover -s tests -v` |
 | Medir contexto em caracteres | `python -I scripts/medir_contexto.py` |
 | Detectar linguagem e ferramentas | `python -I scripts/detectar_linguagem.py . --json` |
+| Orquestrar fatias em background | `python -I scripts/orquestrar_fatias.py --help` |
 
 ## Mapa
 
@@ -36,8 +37,8 @@ Claude Code e Antigravity).
 | `agents/` | 8 agentes especialistas + `agents/README.md` |
 | `commands/` | Comandos `/iniciar`, `/estudo`, `/mudanca` e `/entrega` |
 | `templates/` | Modelos (`AGENTS.modelo.md`, estudo, ADR, relatório, manifesto) |
-| `scripts/` | Validador (`validar.py`), kit (`iniciar_projeto.py`), detector (`detectar_linguagem.py`) e medidor (`medir_contexto.py`) |
-| `tests/` | Baterias unitárias do validador, kit, detector e medidor |
+| `scripts/` | Validador (`validar.py`), kit (`iniciar_projeto.py`), detector (`detectar_linguagem.py`), orquestrador (`orquestrar_fatias.py`) e medidor (`medir_contexto.py`) |
+| `tests/` | Baterias unitárias do validador, kit, detector, orquestrador e medidor |
 
 ## Armadilhas conhecidas
 

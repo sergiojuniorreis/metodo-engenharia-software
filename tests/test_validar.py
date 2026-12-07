@@ -262,6 +262,24 @@ class Validador(unittest.TestCase):
         p.write_text(t, encoding="utf-8")
         self.reprova("validar.yml")
 
+    def test_instalacao_sem_o_orquestrador(self):
+        self.trocar("README.md", ', "$tmp\\scripts\\orquestrar_fatias.py"', '')
+        self.reprova("não instala scripts/orquestrar_fatias.py")
+
+    def test_agentes_sem_orquestracao_background_e_multi_especialista(self):
+        p = self.raiz / "references" / "14-3-4-ferramenta-agentes.md"
+        t = p.read_text(encoding="utf-8")
+        t = re.sub(r"(?i)orquestrar_fatias\.py|background|testes sequentes", "outro", t)
+        p.write_text(t, encoding="utf-8")
+        self.reprova("background")
+
+    def test_agents_readme_sem_dimensionamento_por_porte(self):
+        p = self.raiz / "agents" / "README.md"
+        t = p.read_text(encoding="utf-8")
+        t = re.sub(r"(?i)testes sequentes|background", "outro", t)
+        p.write_text(t, encoding="utf-8")
+        self.reprova("agents/README.md")
+
 
 if __name__ == "__main__":
     unittest.main()
