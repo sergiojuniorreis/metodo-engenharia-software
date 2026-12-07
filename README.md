@@ -20,21 +20,38 @@ Um método para **todo projeto novo e todo reparo de código ou de arquitetura**
 backend, frontend, mobile, desktop, infraestrutura, dados, IA aplicada (RAG, agentes, MCP), ERP,
 integrações, extensões de navegador, bibliotecas e CLIs.
 
-Está escrito no formato **skill** (`SKILL.md` + `references/`), para ser carregado por um agente de
-IA como o Claude Code ou o Antigravity. Também serve como guia de equipe: as regras são as mesmas
+Está escrito no formato **skill** (`SKILL.md` + `references/` + scripts em Python 3 puro), sem
+dependência de provedor: funciona no **Claude Code**, no **Google Antigravity**, em IDEs/agentes
+(Codex, Cursor, Windsurf, GitHub Copilot, Gemini CLI, Cline, OpenCode) e em **qualquer LLM
+open-source/local ou proprietária** (Ollama, LM Studio, vLLM, OpenRouter, ChatGPT, Gemini,
+DeepSeek, Qwen, Llama, Mistral, etc.). Também serve como guia de equipe: as regras são as mesmas
 para quem escreve o código, seja gente ou modelo.
 
 - **Estudo de abordagem antes do código**, com as quatro análises do escopo (paradigma de IA, rede
   neural, linear ou não linear, movimentos assíncronos).
 - **Portão proporcional**: toda alteração passa por ele, em três níveis — trivial, padrão e alto
   risco —, com a pauta de segurança de 15 itens.
+- **Detecção automática de linguagem e qualidade em 9 linguagens** (`scripts/detectar_linguagem.py`
+  e `/iniciar`): Python, TypeScript/JS, Java/Kotlin, Go, C#/.NET, Rust, PHP, Ruby e Dart/Flutter —
+  cada uma com linter, formatador, hook de pré-commit equivalente a Husky + `lint-staged` e
+  workflow `.github/workflows/lint.yml` em pull requests, seguindo a documentação oficial da versão
+  instalada (§14.3, §17.9).
+- **Pull Request obrigatório, branch `main` protegida e autorização do DEV**: proibido push direto
+  na `main`, testes e lint locais 100% verdes antes do commit, CI do GitHub 100% verde após todo
+  push e portão `autorizacao-dev` (`environment: aprovacao-merge`) exigindo aprovação expressa do
+  DEV antes de finalizar commit e merge (§17.5).
+- **Orquestração em background com economia de contexto** (`scripts/orquestrar_fatias.py`, §14.4):
+  dimensiona múltiplos agentes do mesmo especialista conforme o porte, executa fatias disjuntas em
+  background gravando logs em disco e devolve apenas o `resultado-compilado.json` enxuto para o
+  método entrar com os testes sequentes.
 - **Escada de componentes**: comece simples, ache o gargalo, ponha o menor componente que o resolve.
 - **Definição de pronto com evidência**, idempotência, memória com TTL, observabilidade, release e
   rollback.
 - **Dados pessoais por classe e fronteira de confiança**: entrada de fora é hostil até prova em
   contrário.
 - **Contexto sem desperdício**: todo projeto gera sempre `AGENTS.md` (cache curto) e `CLAUDE.md`
-  (`@AGENTS.md`, usável pelo Claude Code e pelo Antigravity); o detalhe se lê só quando a tarefa pede.
+  (`@AGENTS.md`, compatível com Claude Code, Antigravity e outras ferramentas); o detalhe se lê só
+  quando a tarefa pede (§18).
 - **Nove especialidades e oito agentes de desenvolvimento**: arquitetura, full stack, dados, IA
   aplicada, DevOps/SRE, cibersegurança, governança, qualidade e testes.
 
@@ -108,8 +125,106 @@ troque pela versão mais recente em
 projeto que vai usá-los. Cada agente instalado põe a descrição no contexto de toda sessão; sozinho,
 você precisa de no máximo dois (veja [`agents/README.md`](agents/README.md)).
 
-**Modelo sem suporte a skills:** cole o `SKILL.md` e as referências da situação no system prompt —
-não no `AGENTS.md` do projeto, que é o cache curto do projeto (§18).
+## Usar no Antigravity e em qualquer LLM (open ou proprietária)
+
+O método é **Markdown puro + scripts em Python 3 (biblioteca padrão)**: funciona sem adaptação de
+código em qualquer modelo — aberto/local ou proprietário.
+
+### 1. Google Antigravity (`agy` CLI / IDE)
+
+O Antigravity descobre skills nativamente com carregamento progressivo (*progressive disclosure*)
+em `~/.gemini/config/skills/` (global) ou `.agents/skills/` (no projeto), e lê automaticamente o
+`AGENTS.md` da raiz de cada repositório.
+
+**Instalação global no Antigravity — Linux / macOS:**
+
+```bash
+git clone --depth 1 https://github.com/sergiojuniorreis/metodo-engenharia-software.git /tmp/mes
+AGY_SKILL=~/.gemini/config/skills/metodo-engenharia-software
+mkdir -p "$AGY_SKILL/scripts"
+cp -r /tmp/mes/SKILL.md /tmp/mes/PERFIL.modelo.md /tmp/mes/references /tmp/mes/agents /tmp/mes/templates /tmp/mes/exemplos "$AGY_SKILL/"
+cp /tmp/mes/scripts/iniciar_projeto.py /tmp/mes/scripts/medir_contexto.py /tmp/mes/scripts/detectar_linguagem.py /tmp/mes/scripts/orquestrar_fatias.py "$AGY_SKILL/scripts/"
+[ -f "$AGY_SKILL/PERFIL.md" ] || cp "$AGY_SKILL/PERFIL.modelo.md" "$AGY_SKILL/PERFIL.md"
+rm -rf /tmp/mes
+```
+
+**Instalação global no Antigravity — Windows (PowerShell):**
+
+```powershell
+$tmp = Join-Path $env:TEMP 'mes'
+git clone --depth 1 https://github.com/sergiojuniorreis/metodo-engenharia-software.git $tmp
+$agySkill = Join-Path $HOME '.gemini\config\skills\metodo-engenharia-software'
+New-Item -ItemType Directory -Force "$agySkill\scripts" | Out-Null
+Copy-Item -Recurse -Force "$tmp\SKILL.md", "$tmp\PERFIL.modelo.md", "$tmp\references", "$tmp\agents", "$tmp\templates", "$tmp\exemplos" $agySkill
+Copy-Item -Force "$tmp\scripts\iniciar_projeto.py", "$tmp\scripts\medir_contexto.py", "$tmp\scripts\detectar_linguagem.py", "$tmp\scripts\orquestrar_fatias.py" "$agySkill\scripts"
+if (-not (Test-Path "$agySkill\PERFIL.md")) { Copy-Item "$agySkill\PERFIL.modelo.md" "$agySkill\PERFIL.md" }
+Remove-Item -Recurse -Force $tmp
+```
+
+**Por projeto (versionado com a equipe):** copie a mesma estrutura para
+`.agents/skills/metodo-engenharia-software/` na raiz do repositório. O kit (`iniciar_projeto.py`)
+já cria `AGENTS.md` e `CLAUDE.md` (`@AGENTS.md`) na raiz para funcionar igual no Antigravity e no
+Claude Code.
+
+### 2. Outras IDEs e agentes de código
+
+| Ferramenta | Como conectar o método (sem duplicar regras, §18) |
+|---|---|
+| **OpenAI Codex CLI / Codex** | Lê `AGENTS.md` na raiz automaticamente; mantenha a pasta da skill local e aponte para `SKILL.md` no `AGENTS.md` |
+| **Gemini CLI** | Aponte `GEMINI.md` para `@AGENTS.md` e carregue `SKILL.md` + a referência pedida pela tabela *"Como carregar"* |
+| **Cursor / Windsurf** | Crie uma regra curta em `.cursor/rules/` ou `.windsurfrules` mandando ler `AGENTS.md` e `SKILL.md` antes de editar |
+| **GitHub Copilot** | Em `.github/copilot-instructions.md`, instrua seguir `AGENTS.md` e carregar `SKILL.md` + a seção aplicável de `references/` |
+| **Cline / Roo Code / OpenCode / Aider** | Passe `AGENTS.md` e `SKILL.md` como arquivos de contexto/regras do workspace (`--read` no Aider) |
+
+### 3. Qualquer LLM open-source/local ou proprietária (Chat, API, Ollama, LM Studio, vLLM, OpenRouter)
+
+Serve para **GPT, Claude, Gemini, DeepSeek, Qwen, Llama, Mistral, GLM** ou qualquer outro modelo
+(local ou nuvem), respeitando a janela de contexto mesmo em modelos menores:
+
+1. **System prompt (≤ 7.000 chars):** coloque o conteúdo de `SKILL.md` como *System Prompt* (ou
+   *Custom Instructions*).
+2. **Cache do projeto (≤ 3.000 chars):** adicione o `AGENTS.md` do projeto quando existir (nunca cole
+   as regras do método dentro do `AGENTS.md`).
+3. **Carregamento sob demanda (§18):** anexe **apenas** o arquivo de `references/` indicado na
+   tabela *"Como carregar"* do `SKILL.md` para a tarefa atual (ex.: `references/14-portao.md` em
+   mudança padrão/alto risco; `references/03-estudo-de-abordagem.md` em projeto novo). **Nunca**
+   cole a pasta `references/` inteira no prompt.
+4. **Scripts locais (independem da LLM):** rode com Python 3 em qualquer terminal:
+   - `python -I scripts/iniciar_projeto.py <pasta> --nome "<Projeto>"` (detecta a linguagem e cria CI, lint, pré-commit e `AGENTS.md`)
+   - `python -I scripts/detectar_linguagem.py . --json` (identifica a linguagem e as ferramentas corretas; `--rodar` executa os checks)
+   - `python -I scripts/orquestrar_fatias.py --help` (executa fatias disjuntas em background e compila o resumo enxuto para os testes sequentes)
+
+**Exemplo — Ollama (modelo local open-source com `Modelfile`):**
+
+```dockerfile
+FROM qwen2.5-coder:14b
+SYSTEM """
+Siga integralmente o SKILL.md do metodo-engenharia-software (cole aqui o conteúdo de SKILL.md).
+Em toda alteração de código, declare nível (§14.0), âncora (§14.2) e pauta por gatilho (§14.6) antes da primeira edição.
+"""
+```
+
+```bash
+ollama create dev-metodo -f Modelfile
+ollama run dev-metodo
+```
+
+**Exemplo — Qualquer API OpenAI-compatible (OpenAI, OpenRouter, LM Studio, vLLM, DeepSeek, Groq):**
+
+```python
+from pathlib import Path
+
+system_prompt = (
+    Path("SKILL.md").read_text(encoding="utf-8")
+    + "\n\n---\n\n"
+    + Path("references/14-portao.md").read_text(encoding="utf-8")  # só a referência da situação (§18)
+)
+# Envie `system_prompt` na role "system" da sua API (OpenAI, OpenRouter, LM Studio, vLLM, Anthropic, Gemini)
+```
+
+**No chat web (ChatGPT, Claude.ai, Gemini, DeepSeek, etc.):** anexe `SKILL.md` + o `AGENTS.md` do
+seu projeto + apenas a referência da tarefa atual e peça: *"Siga o `SKILL.md`: declare nível,
+âncora e pauta por gatilho antes de propor qualquer edição."*
 
 ## Usar: quatro comandos
 
@@ -123,7 +238,7 @@ não no `AGENTS.md` do projeto, que é o cache curto do projeto (§18).
 **Um projeto do zero:**
 
 ```text
-/iniciar ./agenda "Agenda de clínicas" python
+/iniciar ./agenda "Agenda de clínicas"
 /estudo plataforma de agendamento para clínicas com lembrete e cobrança por Pix
 /mudanca primeira fatia: clínica cria horário e paciente agenda
 /entrega
@@ -223,11 +338,14 @@ metodo-engenharia-software/
   nenhum segredo entrou — na árvore e no histórico.
 
   ```bash
-  python scripts/validar.py
-  python -m unittest discover -s tests   # o validador reprova cada defeito plantado
+  python -I scripts/validar.py
+  python -I -m unittest discover -s tests -v   # o validador, kit, detector e orquestrador
+  python -I scripts/detectar_linguagem.py . --json
   ```
 
-  Requer só Python 3.
+  Requer só Python 3 (biblioteca padrão). No GitHub, a branch `main` é protegida exigindo Pull
+  Request, `validar` 100% verde após todo push e aprovação expressa do DEV no portão
+  `autorizacao-dev` (`aprovacao-merge`) antes do merge.
 
 - **Evals**: 8 defeitos reais escritos por um agente que não leu o método, julgados por testes
   ocultos (48 execuções, com e sem a skill), e cenários de processo. Resultado honesto: na correção

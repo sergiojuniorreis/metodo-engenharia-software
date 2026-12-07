@@ -280,6 +280,13 @@ class Validador(unittest.TestCase):
         p.write_text(t, encoding="utf-8")
         self.reprova("agents/README.md")
 
+    def test_readme_sem_instrucoes_antigravity_e_outras_llms(self):
+        p = self.raiz / "README.md"
+        t = p.read_text(encoding="utf-8")
+        t = re.sub(r"(?i)\.gemini/config/skills|ollama|system prompt", "outro", t)
+        p.write_text(t, encoding="utf-8")
+        self.reprova("README.md")
+
 
 if __name__ == "__main__":
     unittest.main()

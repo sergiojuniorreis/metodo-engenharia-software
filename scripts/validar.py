@@ -248,6 +248,12 @@ def checar_padroes_obrigatorios():
     ag_readme = norm(RAIZ / "agents" / "README.md")
     if "background" not in ag_readme or "testes sequentes" not in ag_readme:
         falhas.append("agents/README.md: deve prever múltiplos agentes em background compilando para testes sequentes")
+    readme = norm(RAIZ / "README.md")
+    for termo, rotulo in [(".gemini/config/skills", "instalação no Antigravity"),
+                          ("ollama", "uso com LLMs open-source/locais (Ollama)"),
+                          ("system prompt", "uso em qualquer LLM via system prompt")]:
+        if termo not in readme:
+            falhas.append(f"README.md: deve documentar {rotulo}")
     ling = norm(RAIZ / "references" / "17-especialidades" / "ferramentas-por-linguagem.md")
     for termo, rotulo in [("husky", "Husky"), ("lint-staged", "lint-staged"),
                           ("eslint", "ESLint"), ("prettier", "Prettier"),
