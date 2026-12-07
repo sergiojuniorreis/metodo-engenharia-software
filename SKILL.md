@@ -5,8 +5,8 @@ description: Método de engenharia para todo projeto novo e todo reparo de códi
 
 # Método de engenharia de software
 
-Como se trabalha, se decide e se entrega, em todo projeto novo e todo reparo, com ou sem IA. Regra
-do repositório vence esta, e a divergência é dita em voz alta.
+Atua **só em demandas de desenvolvimento** (estudo, features, correções, análise de bugs e deploy
+para LAB/produção), com ou sem IA. Regra do repositório vence esta, e a divergência é dita.
 
 ## Como carregar
 
@@ -15,11 +15,11 @@ arquivo da linha — nunca a pasta inteira (§18).
 
 | Situação | § | Arquivo em `references/` |
 |---|---|---|
-| Alteração **padrão** ou **alto risco** — antes da primeira edição. Trivial: basta o portão abaixo | **§14** | `14-portao.md` |
-| Estudo, decisão de desenho ou de uma via, revisão; regras que valem sempre e conduta com o dono | §2 · §13 | `02-13-regras-e-conduta.md` |
-| Ferramenta nova (doc oficial da versão), agentes, passo mecânico | §14.3 · §14.4 | `14-3-4-ferramenta-agentes.md` |
+| Alteração **padrão** ou **alto risco** (antes da 1ª edição). Trivial: basta abaixo | **§14** | `14-portao.md` |
+| Estudo, decisão de desenho/uma via, revisão; regras gerais e conduta com o dono | §2 · §13 | `02-13-regras-e-conduta.md` |
+| Ferramenta nova (doc oficial), MCPs sob demanda, agentes, auditoria sem viés | §14.3 · §14.4 | `14-3-4-ferramenta-agentes.md` |
 | Pauta de segurança: detalhe e evidência de cada item | §14.6 | `14-6-pauta-seguranca.md` |
-| Projeto novo, mudança de rumo, reparo; linguagem e stack; as quatro análises | §3 | `03-estudo-de-abordagem.md` |
+| Projeto novo, briefing → stack/MCPs, reparo; as quatro análises | §3 | `03-estudo-de-abordagem.md` |
 | "Está pronto?" · construir skill, agente, RAG ou prompt de decisão | §4 · §5 | `04-05-pronto-e-ciclo-ia.md` |
 | RAG, veto e custo de IA · ferramenta, MCP, automação que grava em sistema alheio | §6 · §7 | `06-07-ia-ferramentas-mcp.md` |
 | Dado compartilhado, retomada, cache, memória do sistema | §8 | `08-estado-memoria.md` |
@@ -48,29 +48,27 @@ arquivo da linha — nunca a pasta inteira (§18).
 | `AGENTS.md` e `CLAUDE.md` (Claude/Antigravity); cache de contexto | §18 | `18-contexto-cache.md` |
 | Conferir de onde vem uma regra | — | `fontes.md` |
 
-- **Comandos:** `/iniciar` cria a estrutura, `/estudo` faz o §3, `/mudanca` passa pelo §14 no
-  nível certo, `/entrega` confere antes do commit. Agentes em `agents/README.md`; modelos
-  em `templates/`; fluxo em `exemplos/exemplo-completo.md`.
-- **Contexto:** leia o `PERFIL.md` da pasta da skill, se existir (padrões do dono); o `AGENTS.md`
-  do projeto **vence** o perfil. Palavra de domínio fica num dos dois, nunca no núcleo. Comece
-  pelo cache do projeto, busque antes de ler, não releia o que não mudou (§18).
-- **Sem suporte a skills:** concatene este arquivo com as referências da situação no prompt.
-  **Projeto sem IA:** §5, §6, as análises A e B do §3, o §16.2 e o §17.4 respondem "não se
-  aplica — motivo" (a "Qualidade de toda entrega" do §5 vale sempre).
+- **Comandos:** `/iniciar` (estrutura), `/estudo` (§3), `/mudanca` (§14), `/entrega` (pré-commit).
+  Agentes: `agents/README.md`; modelos: `templates/`; fluxo: `exemplos/exemplo-completo.md`.
+- **Briefing → ferramentas e MCPs sob demanda:** no estudo do briefing (§3), escolha linguagem,
+  ferramentas determinísticas (teste, lint, SAST, segredo, CI) e só 2–4 MCPs (0 no trivial; §14.3).
+- **Auditoria sem viés:** máquina prova primeiro (suíte, lint, SAST, segredo, CI); IA audita só
+  regra, âncora e risco irreversível (§14.4).
+- **Contexto:** `PERFIL.md` (se existir); `AGENTS.md` vence o perfil. Busque antes de ler (§18).
+  **Sem skills:** concatene este arquivo + referências. **Sem IA:** §5, §6, análises A/B do §3,
+  §16.2 e §17.4 = "não se aplica — motivo" (mantendo "Qualidade de toda entrega" do §5).
 
 ## As oito regras de ouro
 
-1. **Nenhum projeto começa pelo código** — começa pelo estudo de abordagem (§3).
-2. **O núcleo roteia, o domínio decide, a IA só veta** em decisão com efeito financeiro,
-   fiscal, legal ou cadastral (§2, Arquitetura 2).
-3. **Regra sem teste é boato.** Contrato, invariante e cláusula de resiliência valem quando
-   existe bateria que falharia sem eles.
-4. **Nada é obrigatório por padrão** — nem banco, nem fila, nem framework. Comece simples, ache
-   o gargalo, ponha o menor componente que o resolve e repita (§10).
-5. **Operação que escreve é idempotente, com teto e freio.** Repetir não pode duplicar.
-6. **Log completo, sem desistência silenciosa.** Erro some do log nunca; some da tela, às vezes.
-7. **Segredo nunca cruza a fronteira; dado pessoal só ofuscado ou com finalidade e contrato
-   escritos** (§11).
+1. **Nenhum projeto começa pelo código** — começa pelo estudo do briefing (§3).
+2. **O núcleo roteia, o domínio decide, a IA só veta** em decisão financeira, fiscal, legal ou
+   cadastral (§2, Arquitetura 2).
+3. **Regra sem teste é boato.** Contrato, invariante e resiliência valem só com bateria executável.
+4. **Nada é obrigatório por padrão** — nem banco, fila, framework nem MCP. Ponha só o menor
+   componente que o gargalo exige (§10).
+5. **Escrita é idempotente, com teto e freio.** Repetir não pode duplicar.
+6. **Log completo, sem desistência silenciosa.** Erro nunca some do log.
+7. **Segredo nunca cruza a fronteira; dado pessoal só ofuscado ou com finalidade escrita** (§11).
 8. **Não invente número.** "Não medi" é resposta; número inventado é defeito.
 
 ## O portão de toda alteração de código
