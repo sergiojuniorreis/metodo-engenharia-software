@@ -1,0 +1,133 @@
+{
+  "schema_version": "1",
+  "gerado_em_utc": "2026-12-07T02:15:52.535899+00:00",
+  "ambiente": {
+    "commit": "df839cd",
+    "python": "3.14.3",
+    "plataforma": "Windows-11-10.0.26200-SP0",
+    "rede_usada": false,
+    "custo_llm_usd": 0.0
+  },
+  "unidade_contexto": "caracteres (não tokens exatos)",
+  "repeticoes": 10,
+  "orcamento_regressao_tarefa_simples": {
+    "criterio": "CLI (Grupo C) permanece padrão em chamadas pontuais; MCP STDIO opt-in para sessões persistentes",
+    "cli_mediana_ms": 95.22,
+    "mcp_sessao_persistente_get_rules_mediana_ms": 2.17,
+    "mcp_startup_inicial_ms": 96.08
+  },
+  "grupos": {
+    "A_sem_mes": {
+      "status": "nao_executado",
+      "motivo": "requer execução paga de LLM com orçamento aprovado pelo operador"
+    },
+    "B_mes_baseline": {
+      "status": "medido_estatico",
+      "skill_chars": 6987,
+      "agents_md_chars": 4133,
+      "portao_chars": 13798,
+      "references_inteiras_chars": 200792,
+      "total_arquivos_references": 32
+    },
+    "C_mes_revisado_cli_sem_mcp": {
+      "status": "executado",
+      "detectar_linguagem_json": {
+        "n": 10,
+        "mediana_ms": 95.22,
+        "p95_ms": 113.55,
+        "min_ms": 93.68,
+        "max_ms": 113.55,
+        "desvio_ms": 5.88,
+        "amostras_ms": [
+          96.67,
+          95.41,
+          95.03,
+          96.06,
+          94.86,
+          93.68,
+          94.91,
+          95.54,
+          94.22,
+          113.55
+        ]
+      },
+      "saida_chars": 730,
+      "schemas_mcp_chars": 0
+    },
+    "D_mes_mcp_stdio_local": {
+      "status": "executado",
+      "tools_hash": "853ffd220b34e0e63bb362d88c19c46eca9ef9a49096e0b5903073bc9c5df67c",
+      "startup_handshake_ms": 96.08,
+      "cold_spawn_cache_frio_ms": 356.89,
+      "cold_spawn_cache_quente": {
+        "n": 10,
+        "mediana_ms": 293.64,
+        "p95_ms": 327.87,
+        "min_ms": 286.45,
+        "max_ms": 327.87,
+        "desvio_ms": 11.94,
+        "amostras_ms": [
+          290.05,
+          291.53,
+          295.35,
+          295.3,
+          291.99,
+          298.36,
+          327.87,
+          302.29,
+          288.02,
+          286.45
+        ]
+      },
+      "sessao_persistente_get_rules": {
+        "n": 10,
+        "mediana_ms": 2.17,
+        "p95_ms": 2.24,
+        "min_ms": 2.08,
+        "max_ms": 2.24,
+        "desvio_ms": 0.05,
+        "amostras_ms": [
+          2.08,
+          2.16,
+          2.18,
+          2.24,
+          2.13,
+          2.21,
+          2.17,
+          2.19,
+          2.22,
+          2.13
+        ]
+      },
+      "sessao_persistente_detect_stack_quente": {
+        "n": 10,
+        "mediana_ms": 174.06,
+        "p95_ms": 211.05,
+        "min_ms": 171.62,
+        "max_ms": 211.05,
+        "desvio_ms": 11.94,
+        "amostras_ms": [
+          173.14,
+          175.9,
+          171.68,
+          174.36,
+          176.93,
+          174.34,
+          171.68,
+          211.05,
+          171.62,
+          173.79
+        ]
+      },
+      "cache_hit_frio": false,
+      "cache_hit_quente": true,
+      "schemas_tools_list_chars": 2545,
+      "mes_get_rules_resposta_chars": 3121,
+      "reducao_chars_vs_references_inteiras_pct": 98.4
+    },
+    "E_mes_mcp_mais_externos": {
+      "status": "nao_executado",
+      "motivo": "nenhum MCP externo obrigatório instalado; requer avaliação com orçamento aprovado"
+    }
+  }
+}

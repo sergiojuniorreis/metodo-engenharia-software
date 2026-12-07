@@ -41,9 +41,14 @@ para quem escreve o código, seja gente ou modelo.
   push e portão `autorizacao-dev` (`environment: aprovacao-merge`) exigindo aprovação expressa do
   DEV antes de finalizar commit e merge (§17.5).
 - **Orquestração em background com economia de contexto** (`scripts/orquestrar_fatias.py`, §14.4):
-  dimensiona múltiplos agentes do mesmo especialista conforme o porte, executa fatias disjuntas em
-  background gravando logs em disco e devolve apenas o `resultado-compilado.json` enxuto para o
-  método entrar com os testes sequentes.
+  dimensiona múltiplos agentes do mesmo especialista conforme o porte, suporta dependências em DAG
+  com detecção de ciclos, executa fatias disjuntas em background gravando logs em disco e devolve
+  apenas o `resultado-compilado.json` enxuto para o método entrar com os testes sequentes.
+- **Extensão opcional MES-MCP local-first** ([`extensions/mes-mcp/`](extensions/mes-mcp/README.md),
+  [ADR-003](evolucao/adr/0003-arquitetura-mes-mcp.md)): servidor MCP STDIO (JSON-RPC 2.0) em
+  Python 3 puro (0 dependências externas), somente leitura por padrão (`mes_status`,
+  `mes_detect_stack`, `mes_get_rules`, `mes_select_tools`, `mes_context_budget`,
+  `mes_delivery_gate`) com `mes_run_checks` opt-in, cache local e fallback integral para CLI/Skill.
 - **Escada de componentes**: comece simples, ache o gargalo, ponha o menor componente que o resolve.
 - **Definição de pronto com evidência**, idempotência, memória com TTL, observabilidade, release e
   rollback.
@@ -81,7 +86,7 @@ início). Vai para `~/.claude/`: a skill, o kit e os quatro comandos. Os agentes
 **Linux, macOS, Codespaces:**
 
 ```bash
-git clone --depth 1 --branch v1.7.0 https://github.com/sergiojuniorreis/metodo-engenharia-software.git /tmp/mes
+git clone --depth 1 https://github.com/sergiojuniorreis/metodo-engenharia-software.git /tmp/mes
 S=~/.claude/skills/metodo-engenharia-software
 mkdir -p "$S/scripts" ~/.claude/commands
 cp -r /tmp/mes/SKILL.md /tmp/mes/PERFIL.modelo.md /tmp/mes/references /tmp/mes/agents       /tmp/mes/templates /tmp/mes/exemplos "$S/"
@@ -95,7 +100,7 @@ rm -rf /tmp/mes
 
 ```powershell
 $tmp = Join-Path $env:TEMP 'mes'
-git clone --depth 1 --branch v1.7.0 https://github.com/sergiojuniorreis/metodo-engenharia-software.git $tmp
+git clone --depth 1 https://github.com/sergiojuniorreis/metodo-engenharia-software.git $tmp
 $skill = Join-Path $HOME '.claude\skills\metodo-engenharia-software'
 $cmds = Join-Path $HOME '.claude\commands'
 New-Item -ItemType Directory -Force "$skill\scripts", $cmds | Out-Null
@@ -117,9 +122,12 @@ de skills e `/iniciar`, `/estudo`, `/mudanca` e `/entrega` aparecem ao digitar `
 `py -3 -I "$HOME\.claude\skills\metodo-engenharia-software\scripts\medir_contexto.py"`) imprime uma
 linha `contexto (caracteres): inicio … · trivial … · padrao …`.
 
-A instalação usa a **versão marcada** (`--branch v1.7.0`), não a ponta do `main`; para atualizar,
-troque pela versão mais recente em
-[Releases](https://github.com/sergiojuniorreis/metodo-engenharia-software/releases) e repita.
+**Canais de instalação:** os blocos acima instalam da branch `main` (que já inclui
+`detectar_linguagem.py` e `orquestrar_fatias.py`). Para fixar uma versão marcada em
+[Releases](https://github.com/sergiojuniorreis/metodo-engenharia-software/releases), passe
+`--branch <tag>` no `git clone` (nota: a tag `v1.7.0` anterior inclui apenas `iniciar_projeto.py`
+e `medir_contexto.py`). Confira o suporte comprovado por cliente em
+[`evolucao/matriz-compatibilidade.md`](evolucao/matriz-compatibilidade.md).
 
 **Agentes (opcionais):** copie os `.md` de `agents/` (menos o README) para `.claude/agents/` do
 projeto que vai usá-los. Cada agente instalado põe a descrição no contexto de toda sessão; sozinho,
@@ -194,20 +202,17 @@ Serve para **GPT, Claude, Gemini, DeepSeek, Qwen, Llama, Mistral, GLM** ou qualq
    - `python -I scripts/detectar_linguagem.py . --json` (identifica a linguagem e as ferramentas corretas; `--rodar` executa os checks)
    - `python -I scripts/orquestrar_fatias.py --help` (executa fatias disjuntas em background e compila o resumo enxuto para os testes sequentes)
 
-**Exemplo — Ollama (modelo local open-source com `Modelfile`):**
-
-```dockerfile
-FROM qwen2.5-coder:14b
-SYSTEM """
-Siga integralmente o SKILL.md do metodo-engenharia-software (cole aqui o conteúdo de SKILL.md).
-Em toda alteração de código, declare nível (§14.0), âncora (§14.2) e pauta por gatilho (§14.6) antes da primeira edição.
-"""
-```
+**Exemplo — Ollama (modelo local open-source, gerando `Modelfile` reproduzível com o `SKILL.md` real):**
 
 ```bash
+python -I -c 'from pathlib import Path; s = Path("SKILL.md").read_text(encoding="utf-8"); Path("Modelfile").write_text("FROM qwen2.5-coder:14b\nSYSTEM \"\"\"\n" + s + "\n\"\"\"\n", encoding="utf-8")'
 ollama create dev-metodo -f Modelfile
 ollama run dev-metodo
 ```
+
+> Em chats web, Ollama e APIs puras, o método atua como *System Prompt* + scripts CLI locais (não
+> há disparo automático de hooks, comandos `/` nem subagentes nativos do cliente — veja a
+> [matriz de compatibilidade](evolucao/matriz-compatibilidade.md)).
 
 **Exemplo — Qualquer API OpenAI-compatible (OpenAI, OpenRouter, LM Studio, vLLM, DeepSeek, Groq):**
 

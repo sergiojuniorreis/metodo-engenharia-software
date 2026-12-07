@@ -1,0 +1,36 @@
+name: mes-mcp
+
+on:
+  push:
+    paths:
+      - "extensions/mes-mcp/**"
+      - "scripts/detectar_linguagem.py"
+      - "scripts/medir_contexto.py"
+      - ".github/workflows/mes-mcp.yml"
+  pull_request:
+    paths:
+      - "extensions/mes-mcp/**"
+      - "scripts/detectar_linguagem.py"
+      - "scripts/medir_contexto.py"
+      - ".github/workflows/mes-mcp.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  mes-mcp:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+      - name: Sintaxe Python da extensão MES-MCP
+        run: python -I -m compileall -q extensions/mes-mcp/mes_mcp
+      - name: Suíte MES-MCP (Gate 1 e Gate 2)
+        run: python -I -m unittest discover -s extensions/mes-mcp/tests -v

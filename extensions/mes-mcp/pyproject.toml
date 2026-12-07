@@ -1,0 +1,20 @@
+[build-system]
+requires = ["setuptools>=61.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "mes-mcp"
+version = "0.1.0"
+description = "Extensão opcional MCP local (STDIO JSON-RPC 2.0, Python 3 stdlib) do Método de Engenharia de Software"
+readme = "README.md"
+requires-python = ">=3.12"
+license = { text = "MIT" }
+authors = [{ name = "Sergio Volney dos Reis Junior" }]
+dependencies = []
+
+[project.scripts]
+mes-mcp = "mes_mcp.__main__:main"
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["mes_mcp*"]
