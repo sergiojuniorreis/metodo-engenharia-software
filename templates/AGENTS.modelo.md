@@ -8,8 +8,8 @@ explicação (o porquê mora no ADR) e sem copiar regras do método. Apague este
 # <Projeto> — regras para os agentes
 
 <Uma frase: o que o projeto faz e para quem.> Método: skill `metodo-engenharia-software`
-(portão §14 em toda alteração). **Carregue a skill antes da primeira edição de cada tarefa** —
-ela não dispara sozinha com confiança. Este arquivo vence o método onde divergir, e a divergência é dita.
+(portão §14). **Carregue a skill só em demandas de desenvolvimento** (estudo, features, correções,
+análise de bugs e deploy para LAB/produção). Este arquivo vence o método onde divergir.
 
 ## Não pode quebrar
 
@@ -24,6 +24,9 @@ ela não dispara sozinha com confiança. Este arquivo vence o método onde diver
 | Validar tudo (vale o código de saída) | `<comando>` |
 | Rodar um teste | `<comando>` |
 | Subir local | `<comando>` |
+
+- **Ferramentas e MCPs ativos (definidos no briefing; 0 no trivial, máx. 2–4):** `<lista enxuta — ex.: context7, semgrep; ou "nenhum">`
+- **Auditoria sem viés:** máquina prova primeiro (testes, lint, SAST, segredo, CI); IA audita regra e risco.
 
 ## Mapa
 

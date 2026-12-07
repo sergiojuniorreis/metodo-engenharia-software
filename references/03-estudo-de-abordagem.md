@@ -188,6 +188,32 @@ Ponto de partida, não sentença — a tabela se derruba com motivo escrito.
 - **Protótipo descartável é bem-vindo para desempatar**, desde que nasça marcado como
   descartável e morra como descartável.
 
+## Do briefing às ferramentas determinísticas e MCPs sob demanda
+
+Ao ler o primeiro briefing, selecione a stack e **apenas** as ferramentas e servidores MCP
+open-source/gratuitos que aquele projeto realmente exige (padrão *progressive disclosure*, inspirado
+em gateways como `Consiliency/pmcp` e `solo-io/agentgateway`: nunca ligue todos os MCPs juntos —
+cada schema inútil consome tokens em todas as voltas).
+
+- **Base determinística universal (sempre, 0 tokens em execução):** suíte de testes, linter +
+  formatador em pré-commit (§17.9), varredura de segredo (`gitleaks`), SAST na CI e proteção de
+  branch na `main` com PR obrigatório (§17.5).
+- **Teto por projeto:** **0 MCP extra** em porte Script/tarefa trivial; **2 a 4 MCPs** em porte
+  Pequeno/Grande, registrados na seção "Comandos e ferramentas ativas" do `AGENTS.md`:
+
+| Sinal no briefing | MCP open-source sob demanda (GitHub) | Papel no ciclo (estudo → código → auditoria) |
+|---|---|---|
+| Framework, SDK ou lib em evolução | `upstash/context7` | Puxa documentação oficial da versão instalada (§14.3), evitando API inventada |
+| Repositório médio/grande (> 20 arquivos) | `oraios/serena` | Navegação e refatoração por símbolo sem despejar arquivos inteiros no contexto |
+| API, gravação, autenticação ou dado pessoal | `semgrep/mcp` + `github/github-mcp-server` | SAST determinístico + varredura de segredo + status real de PR/CI |
+| Interface web / fluxos de navegador | `microsoft/playwright-mcp` | Testes E2E e inspeção real do navegador com evidência reproduzível |
+| Nuvem / IaC (Terraform) | `hashicorp/terraform-mcp-server` | Validação de módulos e schemas no registry oficial antes de alterar infra |
+| Projeto cria servidor MCP | `modelcontextprotocol/inspector` + `PSU-Security-Universe/contractguard` | Confere schemas e verifica se a descrição da ferramenta bate com o código |
+
+**Regra de sequência:** no estudo, ative apenas documentação (`context7`) e inspeção; na
+implementação, `serena`/`context7`; na auditoria, `semgrep`/`gitleaks`/testes/CI — nunca todos
+carregados quando a etapa não precisa.
+
 ## Reparo de código ou de arquitetura
 
 Reparo começa pelo entendimento, não pelo conserto. Antes da primeira edição:

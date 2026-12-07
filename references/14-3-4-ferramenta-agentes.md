@@ -44,6 +44,27 @@ Desfazer         comandos de remoção e como confirmar que voltou ao estado ant
 - **O passo a passo vai para o repositório** (README ou documento de configuração) no mesmo
   commit, além de ir na mensagem. Chat se perde; bus factor 1 é defeito.
 
+### MCPs com orçamento de tokens (progressive disclosure)
+
+Servidor MCP também é ferramenta com custo fixo de contexto: conectar dezenas de ferramentas
+simultaneamente infla cada turno com milhares de tokens de schema sem ganho de qualidade.
+
+- **Carregamento sob demanda (*progressive disclosure*):** exponha apenas os MCPs previstos no
+  `AGENTS.md` do projeto (0 em tarefa trivial; 2 a 4 em projeto pequeno/grande) e só na etapa em
+  que agregam (estudo, edição semântica, auditoria ou E2E).
+- **Preferência por prova determinística:** se uma CLI local ou step de CI (`gitleaks`, `semgrep`,
+  linter, `unittest`/`pytest`/`Jest`) resolve em 0 tokens, ela tem prioridade sobre prompt longo.
+
+### Auditoria sem viés: máquina primeiro, IA depois
+
+Revisão feita só por LLM sofre de viés de confirmação e verbosidade. Em toda entrega (§14.5):
+
+1. **Provas cegas de máquina primeiro:** suíte completa (e testes ocultos/mutação quando houver),
+   lint/pré-commit, `gitleaks` (segredos), `semgrep` ou equivalente (SAST) e checks da CI no GitHub.
+   Se a máquina reprovou, a auditoria para e devolve o erro.
+2. **IA só no que a máquina não vê:** aderência à âncora, regra de negócio, efeito financeiro/fiscal/
+   legal irreversível e lacunas de teste que deixariam mutantes sobreviverem.
+
 ## 14.4 Agentes com orçamento
 
 Vale para agentes usados **no trabalho de desenvolvimento**. Agentes que são o **produto**
