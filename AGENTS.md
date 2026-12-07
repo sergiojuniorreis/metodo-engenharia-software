@@ -25,6 +25,7 @@ Claude Code e Antigravity).
 | Validar estrutura e segredos | `python -I scripts/validar.py` |
 | Rodar toda a suíte | `python -I -m unittest discover -s tests -v` |
 | Medir contexto em caracteres | `python -I scripts/medir_contexto.py` |
+| Detectar linguagem e ferramentas | `python -I scripts/detectar_linguagem.py . --json` |
 
 ## Mapa
 
@@ -35,8 +36,8 @@ Claude Code e Antigravity).
 | `agents/` | 8 agentes especialistas + `agents/README.md` |
 | `commands/` | Comandos `/iniciar`, `/estudo`, `/mudanca` e `/entrega` |
 | `templates/` | Modelos (`AGENTS.modelo.md`, estudo, ADR, relatório, manifesto) |
-| `scripts/` | Validador (`validar.py`), kit (`iniciar_projeto.py`) e medidor (`medir_contexto.py`) |
-| `tests/` | Baterias unitárias do validador, kit e medidor |
+| `scripts/` | Validador (`validar.py`), kit (`iniciar_projeto.py`), detector (`detectar_linguagem.py`) e medidor (`medir_contexto.py`) |
+| `tests/` | Baterias unitárias do validador, kit, detector e medidor |
 
 ## Armadilhas conhecidas
 
@@ -61,10 +62,11 @@ varrem árvore e histórico). `PERFIL.md` local fica fora do git (`.gitignore`).
 
 - Português do Brasil; não inventar número, versão ou evidência ("não medi" é resposta).
 - Exibir nível (§14.0), âncora (§14.2) e pauta por gatilho (§14.6) antes da primeira edição.
-- **IMPORTANTE — Pull Request obrigatório e NUNCA fazer merge com PR sujo ou com erro**: proibido
-  commit ou push direto na `main`; rodar `validar.py` e `unittest` 100% verdes localmente antes do
-  commit, abrir PR em branch própria, aguardar todos os checks da CI no GitHub (`validar` —
-  `validar.py`, `unittest`, `gitleaks`) 100% verdes após todo push e sem conflitos, com proteção de
-  branch ativa na `main` (§17.5).
+- **IMPORTANTE — Pull Request obrigatório, autorização do DEV e NUNCA fazer merge com PR sujo ou com erro**:
+  proibido commit ou push direto na `main`; rodar `validar.py` e `unittest` 100% verdes localmente
+  antes do commit, pedir autorização obrigatória do DEV para finalizar commit/push/merge, abrir PR
+  em branch própria, aguardar todos os checks da CI no GitHub (`validar` e `autorizacao-dev` /
+  `aprovacao-merge`) 100% verdes após todo push e sem conflitos, com proteção de branch ativa na
+  `main` (§17.5).
 - GitHub Actions sempre nas versões mais recentes publicadas, fixadas por SHA completo (`.github/dependabot.yml` mantém atualizadas).
 - Commit e push só com a ordem do dono.

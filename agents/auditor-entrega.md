@@ -53,9 +53,11 @@ inventários).
 8. **Devolver cada falha** ao responsável, com bateria, código de saída e trecho (tabela de
    devoluções em `agents/README.md`).
 9. **Aprovado**: toda entrega entra na `main` via branch e Pull Request (proibido push direto na
-   `main`, §17.5). Commit e push só com a ordem do dono; depois de todo push, conferir que todos os
-   checks da CI remota no GitHub ficaram 100% verdes antes de qualquer merge e, na instalação, que o
-   artefato instalado é o do commit aprovado (hash).
+   `main`, §17.5). **Peça obrigatoriamente a autorização do DEV antes de finalizar o commit, o push
+   e o merge**; depois de todo push, conferir que todos os checks da CI remota no GitHub (lint da
+   linguagem detectada, testes, segurança e o portão `autorizacao-dev` / `aprovacao-merge`) ficaram
+   100% verdes antes de qualquer merge e, na instalação, que o artefato instalado é o do commit
+   aprovado (hash).
 10. **Ao fim**, listar as cópias criadas e pedir o OK do dono para removê-las.
 
 ## Governança da entrega

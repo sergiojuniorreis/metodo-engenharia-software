@@ -163,7 +163,18 @@ ele serve para conferir de onde vem uma regra.
 
 ## §17.9 — Ferramentas de prova, lint e pré-commit
 
+- Ruff (Astral). *Official Documentation & `ruff-pre-commit`* (docs.astral.sh/ruff).
+- pre-commit. *Official Documentation* (pre-commit.com).
 - ESLint. *Official Documentation — Configuration Files (Flat Config)* (eslint.org/docs).
 - Prettier. *Official Documentation — Pre-commit Hook* (prettier.io/docs/precommit).
 - Husky. *Official Documentation — Get Started (v9+)* (typicode.github.io/husky).
 - lint-staged. *Official Documentation* (github.com/lint-staged/lint-staged).
+- Lefthook. *Official Documentation* (lefthook.dev).
+- Spotless & ktlint. *Official Documentation* (github.com/diffplug/spotless · pinterest.github.io/ktlint).
+- golangci-lint. *Official Documentation (v2) & GitHub Action* (golangci-lint.run).
+- Microsoft / Husky.Net. *`dotnet format` & Husky.Net Documentation* (learn.microsoft.com/dotnet/core/tools/dotnet-format · alirezanet.github.io/Husky.Net).
+- Rust. *Clippy & Rustfmt Official Guides* (doc.rust-lang.org/clippy · rust-lang.github.io/rustfmt).
+- PHP-CS-Fixer & PHPStan. *Official Documentation* (cs.symfony.com · phpstan.org).
+- RuboCop. *Official Documentation* (docs.rubocop.org).
+- Dart. *`dart format` & `dart analyze` Official Documentation* (dart.dev/tools).
+- GitHub Docs. *Managing environments for deployment — Required reviewers* (docs.github.com/actions/managing-workflow-runs-and-deployments/managing-deployments/managing-environments-for-deployment).

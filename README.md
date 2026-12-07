@@ -68,7 +68,7 @@ git clone --depth 1 --branch v1.7.0 https://github.com/sergiojuniorreis/metodo-e
 S=~/.claude/skills/metodo-engenharia-software
 mkdir -p "$S/scripts" ~/.claude/commands
 cp -r /tmp/mes/SKILL.md /tmp/mes/PERFIL.modelo.md /tmp/mes/references /tmp/mes/agents       /tmp/mes/templates /tmp/mes/exemplos "$S/"
-cp /tmp/mes/scripts/iniciar_projeto.py /tmp/mes/scripts/medir_contexto.py "$S/scripts/"
+cp /tmp/mes/scripts/iniciar_projeto.py /tmp/mes/scripts/medir_contexto.py /tmp/mes/scripts/detectar_linguagem.py "$S/scripts/"
 cp /tmp/mes/commands/*.md ~/.claude/commands/
 [ -f "$S/PERFIL.md" ] || cp "$S/PERFIL.modelo.md" "$S/PERFIL.md"   # só na 1ª vez: atualizar não apaga o perfil
 rm -rf /tmp/mes
@@ -83,7 +83,7 @@ $skill = Join-Path $HOME '.claude\skills\metodo-engenharia-software'
 $cmds = Join-Path $HOME '.claude\commands'
 New-Item -ItemType Directory -Force "$skill\scripts", $cmds | Out-Null
 Copy-Item -Recurse -Force "$tmp\SKILL.md", "$tmp\PERFIL.modelo.md", "$tmp\references", "$tmp\agents", "$tmp\templates", "$tmp\exemplos" $skill
-Copy-Item -Force "$tmp\scripts\iniciar_projeto.py", "$tmp\scripts\medir_contexto.py" "$skill\scripts"
+Copy-Item -Force "$tmp\scripts\iniciar_projeto.py", "$tmp\scripts\medir_contexto.py", "$tmp\scripts\detectar_linguagem.py" "$skill\scripts"
 Copy-Item -Force "$tmp\commands\*.md" $cmds
 if (-not (Test-Path "$skill\PERFIL.md")) { Copy-Item "$skill\PERFIL.modelo.md" "$skill\PERFIL.md" }  # só na 1ª vez
 Remove-Item -Recurse -Force $tmp
@@ -115,7 +115,7 @@ não no `AGENTS.md` do projeto, que é o cache curto do projeto (§18).
 
 | Comando | O que faz | Quando |
 |---|---|---|
-| `/iniciar <pasta> <nome> <linguagem>` | Cria sempre `AGENTS.md` e `CLAUDE.md` (Claude Code e Antigravity), CI com teste, segredo e ações nas versões mais recentes (+ Dependabot), lint + pré-commit e workflow de PR (`.github/workflows/lint.yml` em TS/JS: Husky + `lint-staged` + ESLint + Prettier seguindo a doc oficial da versão instalada), ADR e estudo de abordagem | Repositório novo |
+| `/iniciar <pasta> <nome> [linguagem]` | Detecta a linguagem automaticamente (`auto` ou explícita entre 9 linguagens), cria `AGENTS.md` e `CLAUDE.md` (Claude Code e Antigravity), CI com testes, segredo e portão `autorizacao-dev` (`aprovacao-merge`), ações nas versões mais recentes (+ Dependabot), lint + pré-commit e workflow de PR (`.github/workflows/lint.yml`) com as ferramentas corretas da linguagem (§17.9), ADR e estudo de abordagem | Repositório novo |
 | `/estudo <descrição>` | Estudo de abordagem do §3 no porte certo; para nas decisões do dono; não escreve código | Antes da primeira linha de um projeto ou de uma mudança de rumo |
 | `/mudanca <o que mudar>` | Classifica o nível (trivial, padrão, alto risco), escreve a âncora, responde a pauta por gatilho, teste vermelho → verde, relatório do nível | Toda alteração de código |
 | `/entrega` | Confere diff, suíte e varreduras e monta o relatório antes do commit | Antes de cada commit |
@@ -207,7 +207,7 @@ metodo-engenharia-software/
 ├── templates/                   AGENTS.md, estudo, ADR, relatório, questionário, manifesto
 ├── exemplos/                    o fluxo inteiro num caso fictício
 ├── evals/                       cenários que provam o efeito da skill
-├── scripts/                     validar.py (repositório) · iniciar_projeto.py (kit)
+├── scripts/                     validar.py · iniciar_projeto.py · detectar_linguagem.py · medir_contexto.py
 ├── tests/                       testes do validador e do kit
 └── CHANGELOG.md · CONTRIBUTING.md · SECURITY.md · LICENSE · LICENSE-CODE
 ```
