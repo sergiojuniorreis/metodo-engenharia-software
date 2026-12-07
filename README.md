@@ -16,9 +16,10 @@
 
 ## O que é
 
-Um método para **todo projeto novo e todo reparo de código ou de arquitetura**, com ou sem IA:
-backend, frontend, mobile, desktop, infraestrutura, dados, IA aplicada (RAG, agentes, MCP), ERP,
-integrações, extensões de navegador, bibliotecas e CLIs.
+Um método **exclusivo para demandas de desenvolvimento** — estudo, features, correções, análise de
+bugs e deploy para LAB ou produção —, com ou sem IA: backend, frontend, mobile, desktop,
+infraestrutura, dados, IA aplicada (RAG, agentes, MCP), ERP, integrações, extensões de navegador,
+bibliotecas e CLIs.
 
 Está escrito no formato **skill** (`SKILL.md` + `references/` + scripts em Python 3 puro), sem
 dependência de provedor: funciona no **Claude Code**, no **Google Antigravity**, em IDEs/agentes
@@ -27,8 +28,13 @@ open-source/local ou proprietária** (Ollama, LM Studio, vLLM, OpenRouter, ChatG
 DeepSeek, Qwen, Llama, Mistral, etc.). Também serve como guia de equipe: as regras são as mesmas
 para quem escreve o código, seja gente ou modelo.
 
-- **Estudo de abordagem antes do código**, com as quatro análises do escopo (paradigma de IA, rede
-  neural, linear ou não linear, movimentos assíncronos).
+- **Estudo do briefing → ferramentas determinísticas e MCPs open-source sob demanda (§3, §14.3)**:
+  lê o primeiro briefing do projeto, aplica as quatro análises do escopo e escolhe a linguagem, a
+  base determinística universal (testes, lint, `gitleaks`, SAST, Branch Protection/PR) e só **2 a 4
+  MCPs open-source** por projeto (0 MCP extra no trivial; *progressive disclosure* com `context7`,
+  `serena`, `semgrep`, `github`, `playwright`, `terraform`, `inspector`/`contractguard`).
+- **Auditoria sem viés (§14.4)**: máquina prova primeiro (suíte, lint, SAST, segredo, CI); a IA
+  audita apenas regra de negócio, aderência à âncora e risco irreversível.
 - **Portão proporcional**: toda alteração passa por ele, em três níveis — trivial, padrão e alto
   risco —, com a pauta de segurança de 15 itens.
 - **Detecção automática de linguagem e qualidade em 9 linguagens** (`scripts/detectar_linguagem.py`
