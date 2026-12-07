@@ -162,8 +162,11 @@ Custo e licença: gratuito, MIT.
 
 ## Conferir
 
-- `ruff check .` → `All checks passed!`, código de saída 0.
+- `ruff check .` → `All checks passed!`, código de saída 0 (rodar localmente **antes do commit**).
 - `ruff format --check .` → `N files already formatted`, código de saída 0.
+- **Proteção de branch no GitHub (`main`):** ative Branch Protection / Ruleset na `main` proibindo
+  **push direto**, exigindo Pull Request e exigindo todos os checks da CI (`ci`) 100% verdes
+  **após todo push** antes de qualquer merge (§17.5).
 
 ## Outra máquina
 
@@ -238,11 +241,15 @@ Apache-2.0 (TypeScript).
 ## Conferir
 
 - `npm run lint` → o ESLint não imprime nada e o Prettier diz
-  `All matched files use Prettier code style!`; código de saída 0.
+  `All matched files use Prettier code style!`; código de saída 0 (rodar junto com os testes
+  localmente **antes do commit**).
 - `git config core.hooksPath` → `.husky/_`.
 - Teste real do hook: edite um arquivo `.ts`/`.js`, rode `git add <arquivo>` e faça um commit —
   o Husky dispara `npx lint-staged`, que roda ESLint e Prettier só nos arquivos em stage. Um erro de
   lint não corrigível aborta o commit com saída diferente de 0.
+- **Proteção de branch no GitHub (`main`):** ative Branch Protection / Ruleset na `main` proibindo
+  **push direto**, exigindo Pull Request e exigindo todos os checks da CI (`ci` e `lint`) 100%
+  verdes **após todo push** antes de qualquer merge (§17.5).
 
 ## Outra máquina
 

@@ -47,8 +47,10 @@ A âncora, o plano do `arquiteto-software` e o shell e a plataforma declarados n
 ## Práticas
 
 - **GitHub Actions sempre nas versões mais recentes** conferidas nos releases oficiais, travadas
-  por SHA completo de commit com a tag no comentário (+ `.github/dependabot.yml`), e workflow de
-  pull request rodando ESLint e Prettier (`.github/workflows/lint.yml`) em projetos JS/TS (§17.5, §17.9).
+  por SHA completo de commit com a tag no comentário (+ `.github/dependabot.yml`), workflow de pull
+  request rodando ESLint e Prettier (`.github/workflows/lint.yml`) em projetos JS/TS e **proteção
+  de branch** ativa na `main` exigindo Pull Request (proibido push direto na `main`) e todos os
+  checks da CI 100% verdes após todo push antes do merge (§17.5, §17.9).
 - **Versão exata travada** de imagem base e ferramenta.
 - **Ambiente temporário nasce com prazo de destruição.**
 - **Custo por ambiente visível**; recurso sem dono escrito é desligado.

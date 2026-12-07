@@ -236,10 +236,11 @@ def checar_segredos():
 
 def checar_padroes_obrigatorios():
     """Garante regras estruturais que a skill e o kit devem sempre preservar (§14.3, §17.5, §17.9, §18)."""
-    ferr = ler(RAIZ / "references" / "14-3-4-ferramenta-agentes.md").lower()
+    norm = lambda p: " ".join(ler(p).lower().split())
+    ferr = norm(RAIZ / "references" / "14-3-4-ferramenta-agentes.md")
     if "documentação oficial" not in ferr or "versão instalada" not in ferr:
         falhas.append("references/14-3-4-ferramenta-agentes.md: §14.3 deve exigir a documentação oficial da versão instalada")
-    ling = ler(RAIZ / "references" / "17-especialidades" / "ferramentas-por-linguagem.md").lower()
+    ling = norm(RAIZ / "references" / "17-especialidades" / "ferramentas-por-linguagem.md")
     for termo, rotulo in [("husky", "Husky"), ("lint-staged", "lint-staged"),
                           ("eslint", "ESLint"), ("prettier", "Prettier"),
                           (".github/workflows/lint.yml", ".github/workflows/lint.yml"),
@@ -247,22 +248,37 @@ def checar_padroes_obrigatorios():
                           ("documentação oficial", "documentação oficial")]:
         if termo not in ling:
             falhas.append(f"references/17-especialidades/ferramentas-por-linguagem.md: falta {rotulo} no §17.9")
-    devops = ler(RAIZ / "references" / "17-especialidades" / "devops-sre.md").lower()
+    devops = norm(RAIZ / "references" / "17-especialidades" / "devops-sre.md")
     if "versões mais recentes" not in devops:
         falhas.append("references/17-especialidades/devops-sre.md: §17.5 deve exigir versões mais recentes das actions")
     if "merge" not in devops or "sujo" not in devops:
         falhas.append("references/17-especialidades/devops-sre.md: §17.5 deve proibir merge com pull request sujo ou com erro")
-    ctx = ler(RAIZ / "references" / "18-contexto-cache.md").lower()
+    for termo, rotulo in [("push direto", "proibição de push direto na main"),
+                          ("proteção de branch", "proteção de branch ativa no GitHub"),
+                          ("antes do commit", "validação local 100% verde antes do commit"),
+                          ("após todo push", "CI do GitHub 100% verde após todo push")]:
+        if termo not in devops:
+            falhas.append(f"references/17-especialidades/devops-sre.md: §17.5 deve exigir {rotulo}")
+    ctx = norm(RAIZ / "references" / "18-contexto-cache.md")
     for termo, rotulo in [("agents.md", "AGENTS.md"), ("claude.md", "CLAUDE.md"), ("antigravity", "Antigravity")]:
         if termo not in ctx:
             falhas.append(f"references/18-contexto-cache.md: falta {rotulo} no §18")
-    modelo = ler(RAIZ / "templates" / "AGENTS.modelo.md").lower()
-    for termo, rotulo in [("claude.md", "CLAUDE.md"), ("antigravity", "Antigravity"), ("sujo", "regra de pull request sujo")]:
+    modelo = norm(RAIZ / "templates" / "AGENTS.modelo.md")
+    for termo, rotulo in [("claude.md", "CLAUDE.md"), ("antigravity", "Antigravity"),
+                          ("sujo", "regra de pull request sujo"),
+                          ("push direto", "proibição de push direto na main"),
+                          ("após todo push", "CI do GitHub 100% verde após todo push")]:
         if termo not in modelo:
             falhas.append(f"templates/AGENTS.modelo.md: falta {rotulo} no modelo")
     agents_raiz = RAIZ / "AGENTS.md"
-    if not agents_raiz.exists() or "sujo" not in ler(agents_raiz).lower() or "merge" not in ler(agents_raiz).lower():
+    agents_txt = norm(agents_raiz) if agents_raiz.exists() else ""
+    if not agents_raiz.exists() or "sujo" not in agents_txt or "merge" not in agents_txt:
         falhas.append("AGENTS.md: deve existir e proibir merge com pull request sujo ou com erro")
+    if "push direto" not in agents_txt or "após todo push" not in agents_txt:
+        falhas.append("AGENTS.md: deve exigir Pull Request sem push direto na main e CI 100% verde após todo push")
+    entrega = norm(RAIZ / "commands" / "entrega.md")
+    if "push direto" not in entrega or "após todo push" not in entrega:
+        falhas.append("commands/entrega.md: deve exigir Pull Request sem push direto na main e CI 100% verde após todo push")
 
 
 checar_referencias()
