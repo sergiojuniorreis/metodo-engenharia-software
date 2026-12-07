@@ -8,6 +8,12 @@ muda) sobe o primeiro número.
 
 ### Adicionado
 
+- **Guia completo multi-LLM no `README.md`** (validado por `scripts/validar.py` e
+  `tests/test_validar.py`): instruções de instalação e uso no **Google Antigravity**
+  (`~/.gemini/config/skills/` e `.agents/skills/`), em outras IDEs/agentes (Codex, Cursor,
+  Windsurf, Copilot, Gemini CLI, Cline, OpenCode, Aider) e em **qualquer LLM open-source/local ou
+  proprietária** (Ollama `Modelfile`, APIs OpenAI-compatible/LM Studio/vLLM/OpenRouter e chat web),
+  além da atualização dos destaques da `main`.
 - **Execução em background via script Python temporário e múltiplos agentes por especialista**
   (`scripts/orquestrar_fatias.py`, `tests/test_orquestrar_fatias.py`, §14.4, `agents/README.md`,
   §18, `README.md`, `AGENTS.md`, `scripts/validar.py`): dimensiona múltiplos agentes do mesmo
