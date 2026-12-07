@@ -58,6 +58,7 @@ varrem árvore e histórico). `PERFIL.md` local fica fora do git (`.gitignore`).
 | Regras de contribuição | `CONTRIBUTING.md` |
 | Histórico de versões | `CHANGELOG.md` |
 | Evals e medições | `evals/README.md` |
+| Evolução MES-MCP, ADRs e compatibilidade | `evolucao/README.md` |
 
 ## Regras do dono
 

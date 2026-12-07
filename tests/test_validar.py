@@ -287,6 +287,14 @@ class Validador(unittest.TestCase):
         p.write_text(t, encoding="utf-8")
         self.reprova("README.md")
 
+    def test_frontmatter_com_dois_pontos_sem_aspas_falha(self):
+        self.trocar(
+            "commands/estudo.md",
+            "argument-hint: <descrição do projeto ou da mudança de rumo>",
+            "argument-hint: [modo: invalido]",
+        )
+        self.reprova("YAML")
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -93,7 +93,13 @@ quem recebe confere a evidência antes de agir (§14.4).
 Quando o serviço é maior do que cabe num único especialista sem inflar a sessão principal, aloque
 **mais de um agente do mesmo especialista conforme o porte**, rode as fatias em **background**
 (via `scripts/orquestrar_fatias.py` ou script Python temporário na pasta da tarefa, §14.4) e
-**compile tudo** antes de devolver à sessão principal para os **testes sequentes**:
+**compile tudo** antes de devolver à sessão principal para os **testes sequentes**.
+
+> **Regra de concorrência (ADR-002):** trabalhando sozinho na sessão interativa, permanece o teto
+> de **0 por padrão e no máximo 2 subagentes LLM** (tabela "Dev sozinho" acima). A escala por porte
+> abaixo aplica-se a **workers isolados/determinísticos** no `scripts/orquestrar_fatias.py`
+> (concorrência padrão conservadora `--max-paralelo 2`; tetos maiores somente com plano explícito
+> aprovado pelo dev, nunca disparando sessões pagas de LLM automaticamente).
 
 | Porte do serviço | Agentes por especialista | Execução |
 |---|---|---|

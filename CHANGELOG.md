@@ -8,6 +8,32 @@ muda) sobe o primeiro número.
 
 ### Adicionado
 
+- **Extensão opcional MES-MCP local-first (`extensions/mes-mcp/` e `.github/workflows/mes-mcp.yml`)**
+  (Fases 1, 2C, 3 e 6 — ADR-003 Opção A): servidor MCP STDIO (JSON-RPC 2.0) em Python 3 stdlib
+  (0 dependências externas) com `pyproject.toml` local, fallback CLI (`--call`), envelope v1,
+  `tools_hash` SHA-256, cache local com chave honesta/TTL/teto de disco, telemetria local JSONL
+  opt-in, ferramentas read-only (`mes_status`, `mes_detect_stack`, `mes_get_rules`,
+  `mes_select_tools`, `mes_context_budget`, `mes_delivery_gate`), `mes_run_checks` estritamente
+  opt-in (`--permitir-execucao`) com validação de integridade SHA-256 e detecção de obsolescência
+  de evidências, e suítes dedicadas de Gate 1 e Gate 2.
+- **Suporte a DAG com detecção de ciclos e cancelamento em cascata em `scripts/orquestrar_fatias.py`**
+  (Fase 5): campo opcional `depende_de` validado por ordenação topológica em Python puro, executando
+  ondas na ordem das dependências e cancelando dependentes quando uma base falha.
+- **Avaliações de MCPs/perfis, Design Engineering e benchmark determinístico em `evolucao/`**
+  (Fases 3, 4 e 6): `evolucao/avaliacao-mcps-e-perfis.md`, `evolucao/design-engineering.md`,
+  `evolucao/benchmark_contexto.py`, `evolucao/resultados-benchmark.json` (`n=10`, mediana/p95,
+  Grupos A–E), `evolucao/relatorio-fase6-benchmark-e-empacotamento.md`, retenção/limpeza de
+  telemetria (`--telemetria-max-linhas`, `--limpar-telemetria`), `--metodo-dir`/`MES_ROOT` e
+  teste de instalação local em ambiente `venv` limpo (Gate 6).
+- **Diagnóstico de Fase 0, ADRs e matriz de compatibilidade em `evolucao/`** (ADR-001, ADR-002 e
+  ADR-003): baseline auditado, confirmação/refutação dos achados A01–A11, escada de componentes
+  §10, distinção explícita de concorrência solo × workers isolados e arquitetura aprovada da
+  extensão opcional MES-MCP STDIO em Python stdlib.
+- **Job `validar-windows` na CI** (`.github/workflows/validar.yml`): executa `scripts/validar.py`
+  e toda a suíte `unittest` também em `windows-latest`, bloqueando `autorizacao-dev` até Linux e
+  Windows estarem 100% verdes.
+- **Medição opcional de `AGENTS.md` e schemas MCP em `scripts/medir_contexto.py`** (`--agents-md`,
+  `--mcp-schemas` e explicitação de que caracteres não equivalem a tokens exatos).
 - **Guia completo multi-LLM no `README.md`** (validado por `scripts/validar.py` e
   `tests/test_validar.py`): instruções de instalação e uso no **Google Antigravity**
   (`~/.gemini/config/skills/` e `.agents/skills/`), em outras IDEs/agentes (Codex, Cursor,
@@ -60,6 +86,28 @@ muda) sobe o primeiro número.
   `/iniciar`, `README.md`, `SKILL.md` e testes): todo projeto gera sempre `AGENTS.md` e `CLAUDE.md`
   (`@AGENTS.md`), usável tanto pelo Claude Code quanto pelo Antigravity; adicionados também
   `AGENTS.md` e `CLAUDE.md` na raiz do repositório do método.
+
+### Corrigido
+
+- **Endurecimento de segurança e confiabilidade em `scripts/orquestrar_fatias.py` (A01, A02, A06)**:
+  validação estrita de `worker.id` (regex allowlist), confinamento de `cwd` e `arquivos` ao
+  workspace (`--workspace`) com canonicalização, `normcase` e bloqueio de symlinks/traversal,
+  allowlist de executáveis (bloqueando shells arbitrários), `--timeout` com encerramento da árvore
+  de processos (Windows/Linux), ambiente mínimo sanitizado + redação de segredos nos logs, logs em
+  streaming com teto (`--max-log-bytes`), estado terminal garantido em erro de spawn e detecção de
+  escrita real fora da fatia declarada (`violacoes_escopo`).
+- **Detecção por componente, poda real e execução corrigida em `scripts/detectar_linguagem.py`
+  (A03, A04, A05)**: troca de `rglob` por `os.walk` com poda imediata de `IGNORAR`, mescla de
+  manifesto + extensão sem dependência da ordem fixa do dicionário, prioridade para manifestos
+  fora de fixtures, execução por componente/subprojeto com `--timeout`, inclusão de `gofmt -l .`
+  (reprovando saída não vazia), `phpstan`, `gradlew.bat`/`mvnw.cmd`/`ktlintCheck`, detecção de
+  Flutter, `npx --no-install` e resolução de executáveis relativos contra a raiz do componente.
+- **YAML válido em `commands/iniciar.md` e checagem de frontmatter em `scripts/validar.py` (A07)**:
+  aspas em `argument-hint` (corrigindo `ScannerError` YAML) e validação stdlib contra valores com
+  `: ` sem aspas e linhas soltas no cabeçalho.
+- **Instalação e guia multi-LLM em `README.md` (A09)**: corrigido desalinhamento entre `--branch
+  v1.7.0` e a cópia dos 4 scripts, exemplo Ollama reproduzível a partir do `SKILL.md` real e link
+  para a matriz de compatibilidade em `evolucao/matriz-compatibilidade.md`.
 
 ### Mudado
 

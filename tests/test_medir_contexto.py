@@ -64,6 +64,18 @@ class Medidor(unittest.TestCase):
         r = rodar("--json", str(self.saida), "--perfil", str(self.tmp / "nao-existe.md"))
         self.assertEqual(r.returncode, 2)
 
+    def test_mede_agents_md_e_mcp_schemas_separadamente(self):
+        agents = self.tmp / "AGENTS.md"
+        agents.write_text("a" * 120, encoding="utf-8")
+        schemas = self.tmp / "mcp_schemas.json"
+        schemas.write_text('{"tools": [{"name": "mes_status"}]}', encoding="utf-8")
+        sem = {s["cenario"]: s["caracteres"] for s in self.medir()["cenarios"]}
+        d = self.medir("--agents-md", str(agents), "--mcp-schemas", str(schemas))
+        com = {s["cenario"]: s["caracteres"] for s in d["cenarios"]}
+        self.assertEqual(com["inicio"] - sem["inicio"], 120)
+        self.assertEqual(d["mcp_schemas_caracteres"], len(schemas.read_text(encoding="utf-8")))
+        self.assertIn("tokens", d["unidade"].lower())
+
 
 if __name__ == "__main__":
     unittest.main()

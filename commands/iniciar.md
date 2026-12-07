@@ -1,6 +1,6 @@
 ---
 description: Cria no repositório a estrutura que o método pressupõe (detecta a linguagem automaticamente, gera AGENTS.md e CLAUDE.md, CI com testes/segredo/portão autorizacao-dev, lint/pré-commit e workflow de PR da linguagem, ADR e estudo)
-argument-hint: <pasta> <nome do projeto> [linguagem: auto|python|typescript|java|go|csharp|rust|php|ruby|dart|outra]
+argument-hint: "<pasta> <nome do projeto> [linguagem: auto|python|typescript|java|go|csharp|rust|php|ruby|dart|outra]"
 ---
 
 Prepare o projeto com o kit do método `metodo-engenharia-software`. Argumentos: $ARGUMENTS

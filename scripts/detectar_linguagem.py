@@ -1,17 +1,19 @@
 """Detecta a(s) linguagem(ns) de um projeto e identifica ou executa as ferramentas corretas (§17.9).
 
 Uso:
-  python -I scripts/detectar_linguagem.py <pasta>          resumo da linguagem e ferramentas
-  python -I scripts/detectar_linguagem.py <pasta> --json   saída estruturada em JSON
-  python -I scripts/detectar_linguagem.py <pasta> --rodar  executa lint, formatação e testes locais
+  python -I scripts/detectar_linguagem.py <pasta>                     resumo da linguagem e ferramentas
+  python -I scripts/detectar_linguagem.py <pasta> --json              saída estruturada em JSON
+  python -I scripts/detectar_linguagem.py <pasta> --rodar [--timeout] executa lint, formatação e testes locais
 
 Códigos de saída (§14.4):
   0 = detecção/verificação aprovada
-  1 = falha de lint, formatação ou teste
+  1 = falha de lint, formatação, teste ou timeout
   2 = ambiente/ferramenta ausente ou linguagem não identificada
 """
 import argparse
 import json
+import os
+import re
 import shutil
 import subprocess
 import sys
@@ -22,6 +24,8 @@ IGNORAR = {
     ".git", "node_modules", "dist", "build", "target", "vendor",
     "__pycache__", ".venv", "venv", "bin", "obj", "coverage", ".dart_tool",
 }
+PASTAS_FIXTURE = {"fixtures", "testdata", "examples", "exemplos", "samples", "evals"}
+TIMEOUT_PADRAO_S = 300.0
 
 # Ferramentas equivalentes por linguagem (conferidas nas docs oficiais em 2026-12-06, §17.9).
 FERRAMENTAS = {
@@ -38,8 +42,8 @@ FERRAMENTAS = {
     "typescript": {
         "manifestos": ("tsconfig.json", "package.json"),
         "extensoes": (".ts", ".tsx", ".mts", ".cts", ".js", ".jsx", ".mjs", ".cjs"),
-        "lint": ["npx eslint .", "npx prettier --check ."],
-        "format": "npx prettier --write",
+        "lint": ["npx --no-install eslint .", "npx --no-install prettier --check ."],
+        "format": "npx --no-install prettier --write",
         "pre_commit": "Husky (9.1.7) + lint-staged (17.6.3) em .husky/pre-commit e .lintstagedrc.json",
         "teste": ["npm test"],
         "workflow_lint": ".github/workflows/lint.yml",
@@ -58,7 +62,7 @@ FERRAMENTAS = {
     "go": {
         "manifestos": ("go.mod",),
         "extensoes": (".go",),
-        "lint": ["golangci-lint run", "gofmt -l ."],
+        "lint": ["gofmt -l .", "golangci-lint run"],
         "format": "gofmt -w .",
         "pre_commit": "Lefthook (2.3.1) em lefthook.yml com gofmt e golangci-lint (2.15.0)",
         "teste": ["go vet ./...", "go test ./..."],
@@ -111,7 +115,7 @@ FERRAMENTAS = {
         "lint": ["dart format --output=none --set-exit-if-changed .", "dart analyze --fatal-infos"],
         "format": "dart format .",
         "pre_commit": "Lefthook (2.3.1) em lefthook.yml com dart format e dart analyze",
-        "teste": ["dart test"],
+        "teste": ["dart test (ou flutter test)"],
         "workflow_lint": ".github/workflows/lint.yml",
         "binarios": ("dart",),
     },
@@ -119,19 +123,25 @@ FERRAMENTAS = {
 
 
 def _iterar_arquivos(raiz, profundidade_max=3):
+    """Itera arquivos podando diretórios ignorados e respeitando profundidade máxima."""
     raiz = Path(raiz).resolve()
     if not raiz.exists():
         return
-    for p in raiz.rglob("*"):
+    for dirpath, dirnames, filenames in os.walk(raiz, topdown=True, followlinks=False):
+        atual = Path(dirpath)
         try:
-            rel = p.relative_to(raiz)
+            rel_dir = atual.relative_to(raiz)
         except ValueError:
+            dirnames[:] = []
             continue
-        if len(rel.parts) > profundidade_max + 1:
-            continue
-        if IGNORAR.intersection(rel.parts):
-            continue
-        if p.is_file():
+        profundidade = 0 if str(rel_dir) == "." else len(rel_dir.parts)
+        if profundidade >= profundidade_max:
+            dirnames[:] = []
+        else:
+            dirnames[:] = [d for d in sorted(dirnames) if d not in IGNORAR]
+        for fn in sorted(filenames):
+            p = atual / fn
+            rel = Path(fn) if profundidade == 0 else rel_dir / fn
             yield p, rel
 
 
@@ -141,28 +151,115 @@ def _bate_manifesto(rel, padrao):
     return rel.name == padrao
 
 
-def detectar_linguagens(pasta):
-    """Retorna (principal, lista_detectadas) ordenada por prioridade de manifesto e contagem."""
+def _eh_fixture(rel):
+    partes = {p.lower() for p in rel.parts[:-1]}
+    return bool(partes.intersection(PASTAS_FIXTURE))
+
+
+def detectar_componentes(pasta, profundidade_max=3):
+    """Detecta linguagens e componentes (subprojetos com raiz própria) de forma determinística."""
     raiz = Path(pasta).resolve()
     if not raiz.exists():
-        return "outra", []
-    por_manifesto = []
-    contagem_ext = Counter()
-    arquivos = list(_iterar_arquivos(raiz, profundidade_max=3))
-    for ling, cfg in FERRAMENTAS.items():
-        if any(_bate_manifesto(rel, m) for _, rel in arquivos for m in cfg["manifestos"]):
-            por_manifesto.append(ling)
-    for _, rel in arquivos:
+        return "outra", [], []
+
+    componentes = []
+    vistos_comp = set()
+    ext_reais = Counter()
+    ext_totais = Counter()
+    manifesto_raiz_real = set()
+    manifesto_real = set()
+    manifesto_fixture = set()
+
+    for _, rel in _iterar_arquivos(raiz, profundidade_max=profundidade_max):
+        fix = _eh_fixture(rel)
+        rel_dir = "." if len(rel.parts) == 1 else rel.parent.as_posix()
+        prof = len(rel.parts) - 1
+
+        for ling, cfg in FERRAMENTAS.items():
+            if any(_bate_manifesto(rel, m) for m in cfg["manifestos"]):
+                chave = (ling, rel_dir)
+                if chave not in vistos_comp:
+                    vistos_comp.add(chave)
+                    componentes.append({
+                        "linguagem": ling,
+                        "raiz": rel_dir,
+                        "origem": "manifesto",
+                        "manifesto": rel.as_posix(),
+                        "eh_fixture": fix,
+                    })
+                if not fix:
+                    manifesto_real.add(ling)
+                    if prof == 0:
+                        manifesto_raiz_real.add(ling)
+                else:
+                    manifesto_fixture.add(ling)
+
         suf = rel.suffix.lower()
         for ling, cfg in FERRAMENTAS.items():
             if suf in cfg["extensoes"]:
-                contagem_ext[ling] += 1
-    if por_manifesto:
-        detectadas = por_manifesto
-    else:
-        detectadas = [ling for ling, _ in contagem_ext.most_common()]
+                ext_totais[ling] += 1
+                if not fix:
+                    ext_reais[ling] += 1
+
+    todas = manifesto_real | manifesto_fixture | set(ext_reais.keys()) | set(ext_totais.keys())
+    # Se há sinais fora de fixtures, não promover linguagem presente apenas em fixtures sem sinal real.
+    tem_sinal_real = bool(manifesto_real or ext_reais)
+    linguagens_ativas = set()
+    for ling in todas:
+        if ling in manifesto_real or ext_reais[ling] > 0:
+            linguagens_ativas.add(ling)
+        elif not tem_sinal_real:
+            linguagens_ativas.add(ling)
+
+    for ling in sorted(linguagens_ativas):
+        if ling not in manifesto_real and ling not in manifesto_fixture:
+            componentes.append({
+                "linguagem": ling,
+                "raiz": ".",
+                "origem": "extensao",
+                "manifesto": None,
+                "eh_fixture": not bool(ext_reais[ling]),
+            })
+
+    def _chave_ordem(ling):
+        return (
+            1 if ling in manifesto_raiz_real else 0,
+            1 if ling in manifesto_real else 0,
+            ext_reais[ling],
+            1 if ling in manifesto_fixture else 0,
+            ext_totais[ling],
+        )
+
+    detectadas = sorted(linguagens_ativas, key=lambda l: (_chave_ordem(l), ""), reverse=True)
+    # Desempate alfabético ascendente quando pontuações são idênticas.
+    detectadas = sorted(detectadas, key=lambda l: tuple(-x for x in _chave_ordem(l)) + (l,))
     principal = detectadas[0] if detectadas else "outra"
+    componentes.sort(key=lambda c: (c["eh_fixture"], c["raiz"], c["linguagem"]))
+    return principal, detectadas, componentes
+
+
+def detectar_linguagens(pasta):
+    """Retorna (principal, lista_detectadas) ordenada por manifesto real, raiz e contagem."""
+    principal, detectadas, _ = detectar_componentes(pasta)
     return principal, detectadas
+
+
+def _eh_flutter(raiz):
+    pubspec = Path(raiz) / "pubspec.yaml"
+    if not pubspec.is_file():
+        return False
+    try:
+        txt = pubspec.read_text(encoding="utf-8", errors="replace")
+    except OSError:
+        return False
+    return bool(re.search(r"^\s*sdk:\s*flutter\b", txt, flags=re.M) or re.search(r"^\s*flutter:\s*$", txt, flags=re.M))
+
+
+def _tem_kotlin(raiz):
+    for _, rel in _iterar_arquivos(raiz, profundidade_max=3):
+        if rel.suffix.lower() in (".kt", ".kts"):
+            return True
+    return False
 
 
 def _comandos_execucao(pasta, ling):
@@ -174,9 +271,11 @@ def _comandos_execucao(pasta, ling):
         return [["ruff", "check", "."], ["ruff", "format", "--check", "."],
                 [sys.executable, "-m", "pytest"]]
     if ling == "typescript":
-        return [["npx", "eslint", "."], ["npx", "prettier", "--check", "."], ["npm", "test"]]
+        return [["npx", "--no-install", "eslint", "."],
+                ["npx", "--no-install", "prettier", "--check", "."],
+                ["npm", "test"]]
     if ling == "go":
-        return [["golangci-lint", "run"], ["go", "vet", "./..."], ["go", "test", "./..."]]
+        return [["gofmt", "-l", "."], ["golangci-lint", "run"], ["go", "vet", "./..."], ["go", "test", "./..."]]
     if ling == "csharp":
         return [["dotnet", "format", "--verify-no-changes"], ["dotnet", "test"]]
     if ling == "rust":
@@ -184,36 +283,97 @@ def _comandos_execucao(pasta, ling):
                 ["cargo", "clippy", "--all-targets", "--all-features", "--", "-D", "warnings"],
                 ["cargo", "test"]]
     if ling == "java":
+        kotlin = _tem_kotlin(raiz)
+        gradle_tasks = ["spotlessCheck", "ktlintCheck", "test"] if kotlin else ["spotlessCheck", "test"]
+        if os.name == "nt" and (raiz / "gradlew.bat").exists():
+            return [[str(raiz / "gradlew.bat"), *gradle_tasks]]
         if (raiz / "gradlew").exists():
-            return [["./gradlew", "spotlessCheck", "test"]]
+            return [["./gradlew", *gradle_tasks]]
+        if os.name == "nt" and (raiz / "mvnw.cmd").exists():
+            return [[str(raiz / "mvnw.cmd"), "-B", "spotless:check", "verify"]]
         if (raiz / "mvnw").exists():
             return [["./mvnw", "-B", "spotless:check", "verify"]]
         return [["mvn", "-B", "spotless:check", "verify"]]
     if ling == "php":
-        return [["vendor/bin/php-cs-fixer", "fix", "--dry-run", "--diff"], ["vendor/bin/phpunit"]]
+        comandos = [["vendor/bin/php-cs-fixer", "fix", "--dry-run", "--diff"]]
+        if ((raiz / "phpstan.neon").exists() or (raiz / "phpstan.neon.dist").exists()
+                or (raiz / "vendor" / "bin" / "phpstan").exists()
+                or (raiz / "vendor" / "bin" / "phpstan.bat").exists()):
+            comandos.append(["vendor/bin/phpstan", "analyse"])
+        comandos.append(["vendor/bin/phpunit"])
+        return comandos
     if ling == "ruby":
         return [["bundle", "exec", "rubocop"], ["bundle", "exec", "rspec"]]
     if ling == "dart":
+        if _eh_flutter(raiz):
+            return [["dart", "format", "--output=none", "--set-exit-if-changed", "."],
+                    ["flutter", "analyze"], ["flutter", "test"]]
         return [["dart", "format", "--output=none", "--set-exit-if-changed", "."],
                 ["dart", "analyze", "--fatal-infos"], ["dart", "test"]]
     return []
 
 
-def executar_checks(pasta, detectadas):
+def _resolver_executavel(executavel, cwd_componente):
+    """Resolve executável relativo contra a raiz do componente ou via PATH do sistema."""
+    cwd_path = Path(cwd_componente).resolve()
+    p = Path(executavel)
+    if p.is_absolute():
+        return str(p) if p.is_file() else None
+    if "/" in executavel or "\\" in executavel or executavel.startswith("."):
+        cand = (cwd_path / p).resolve(strict=False)
+        if os.name == "nt":
+            for ext in (".bat", ".cmd", ".exe"):
+                cand_ext = cand.with_suffix(cand.suffix + ext) if cand.suffix else Path(str(cand) + ext)
+                if cand_ext.is_file():
+                    return str(cand_ext)
+        if cand.is_file():
+            return str(cand)
+        return None
+    return shutil.which(executavel)
+
+
+def executar_checks(pasta, detectadas, componentes=None, timeout_s=TIMEOUT_PADRAO_S):
     if not detectadas:
         print("ambiente: nenhuma linguagem reconhecida encontrada nesta pasta.", file=sys.stderr)
         return 2
     raiz = Path(pasta).resolve()
-    for ling in detectadas:
-        comandos = _comandos_execucao(raiz, ling)
+    alvos = []
+    if componentes:
+        reais = [c for c in componentes if not c.get("eh_fixture")]
+        usados = reais if reais else componentes
+        for c in usados:
+            alvos.append((c["linguagem"], (raiz / c["raiz"]).resolve()))
+    else:
+        alvos = [(ling, raiz) for ling in detectadas]
+
+    for ling, cwd_comp in alvos:
+        comandos = _comandos_execucao(cwd_comp, ling)
         for cmd in comandos:
-            executavel = cmd[0]
-            if not Path(executavel).exists() and shutil.which(executavel) is None:
-                print(f"ambiente ({ling}): ferramenta ausente no PATH: {executavel}", file=sys.stderr)
+            exe_resolvido = _resolver_executavel(cmd[0], cwd_comp)
+            if exe_resolvido is None:
+                print(f"ambiente ({ling}): ferramenta ausente no PATH ou componente: {cmd[0]}", file=sys.stderr)
                 return 2
-            r = subprocess.run(cmd, cwd=raiz)
+            cmd_exec = [exe_resolvido, *cmd[1:]]
+            eh_gofmt = Path(cmd[0]).stem.lower() == "gofmt" and "-l" in cmd
+            try:
+                if eh_gofmt:
+                    r = subprocess.run(
+                        cmd_exec, cwd=cwd_comp, timeout=timeout_s,
+                        capture_output=True, text=True, encoding="utf-8", errors="replace",
+                    )
+                else:
+                    r = subprocess.run(cmd_exec, cwd=cwd_comp, timeout=timeout_s)
+            except subprocess.TimeoutExpired:
+                print(f"falha ({ling}): timeout após {timeout_s}s em {' '.join(cmd)}", file=sys.stderr)
+                return 1
+            except OSError as exc:
+                print(f"ambiente ({ling}): não foi possível executar {' '.join(cmd)}: {exc}", file=sys.stderr)
+                return 2
             if r.returncode != 0:
                 print(f"falha ({ling}): {' '.join(cmd)} saiu com código {r.returncode}", file=sys.stderr)
+                return 1
+            if eh_gofmt and r.stdout.strip():
+                print(f"falha ({ling}): arquivos fora do padrão gofmt:\n{r.stdout.strip()}", file=sys.stderr)
                 return 1
     print(f"ok: verificações locais 100% verdes para {', '.join(detectadas)}")
     return 0
@@ -226,15 +386,17 @@ def main(argv=None):
     ap.add_argument("pasta", nargs="?", default=".")
     ap.add_argument("--json", action="store_true", help="imprime resultado estruturado em JSON")
     ap.add_argument("--rodar", action="store_true", help="executa lint, formatação e testes da linguagem detectada")
+    ap.add_argument("--timeout", type=float, default=TIMEOUT_PADRAO_S, help="timeout em segundos por comando")
     a = ap.parse_args(argv)
     raiz = Path(a.pasta).resolve()
-    principal, detectadas = detectar_linguagens(raiz)
+    principal, detectadas, componentes = detectar_componentes(raiz)
     if a.rodar:
-        return executar_checks(raiz, detectadas)
+        return executar_checks(raiz, detectadas, componentes=componentes, timeout_s=a.timeout)
     saida = {
         "pasta": str(raiz),
         "principal": principal,
         "detectadas": detectadas,
+        "componentes": componentes,
         "ferramentas": {
             ling: {k: v for k, v in FERRAMENTAS[ling].items() if k not in ("manifestos", "extensoes", "binarios")}
             for ling in detectadas

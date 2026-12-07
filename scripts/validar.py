@@ -89,18 +89,44 @@ def cabecalho(p):
     if not texto.startswith("---\n"):
         return None
     fim = texto.find("\n---", 4)
+    if fim == -1:
+        return None
     campos = {}
     for linha in texto[4:fim].splitlines():
         if ":" in linha:
             chave, valor = linha.split(":", 1)
-            campos[chave.strip()] = valor.strip()
+            campos[chave.strip()] = valor.strip().strip('"').strip("'")
     return campos
+
+
+def checar_yaml_cabecalho(p):
+    """Confere em stdlib que o frontmatter YAML não tem continuação solta nem ': ' sem aspas."""
+    texto = ler(p)
+    rel = p.relative_to(RAIZ)
+    if not texto.startswith("---\n"):
+        return
+    fim = texto.find("\n---", 4)
+    if fim == -1:
+        falhas.append(f"{rel}: cabeçalho YAML sem fechamento '---'")
+        return
+    for n, linha in enumerate(texto[4:fim].splitlines(), 2):
+        if not linha.strip():
+            continue
+        if ":" not in linha:
+            falhas.append(f"{rel}:{n}: linha solta no cabeçalho YAML sem chave: {linha.strip()[:60]}")
+            continue
+        chave, valor = linha.split(":", 1)
+        val = valor.strip()
+        citado = (val.startswith('"') and val.endswith('"')) or (val.startswith("'") and val.endswith("'"))
+        if ": " in val and not citado:
+            falhas.append(f"{rel}:{n}: valor YAML de '{chave.strip()}' contém ': ' sem aspas")
 
 
 def checar_agentes():
     for p in sorted((RAIZ / "agents").glob("*.md")):
         if p.name == "README.md":
             continue
+        checar_yaml_cabecalho(p)
         c = cabecalho(p)
         rel = p.relative_to(RAIZ)
         if c is None:
@@ -118,6 +144,7 @@ def checar_agentes():
             falhas.append(f"{rel}: model ausente ou desconhecido: '{modelo}'")
         if f"`{p.stem}`" not in ler(RAIZ / "agents" / "README.md"):
             falhas.append(f"{rel}: agente não listado em agents/README.md")
+    checar_yaml_cabecalho(RAIZ / "SKILL.md")
     c = cabecalho(RAIZ / "SKILL.md") or {}
     if c.get("name") != "metodo-engenharia-software":
         falhas.append("SKILL.md: name ausente ou errado")
@@ -128,6 +155,7 @@ def checar_agentes():
 
 def checar_comandos():
     for p in sorted((RAIZ / "commands").glob("*.md")):
+        checar_yaml_cabecalho(p)
         c = cabecalho(p)
         if c is None or len(c.get("description", "")) < 20:
             falhas.append(f"{p.relative_to(RAIZ)}: comando sem cabeçalho com description")

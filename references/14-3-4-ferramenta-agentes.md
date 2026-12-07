@@ -146,7 +146,9 @@ resumo), pronto para o método entrar com os **testes sequentes** (suíte inteir
 auditoria §14.1/§14.5):
 
 - **Mais de um agente por especialista conforme o porte do serviço** (veja a tabela em
-  `agents/README.md`):
+  `agents/README.md`; no modo dev solo interativo mantém-se o teto de 0 por padrão / máximo 2
+  subagentes LLM — a escala abaixo aplica-se a workers isolados/determinísticos com concorrência
+  padrão `--max-paralelo 2`, nunca disparando sessões pagas de LLM automaticamente):
   - **Pequeno** (1 arquivo ou escopo que cabe na sessão): 0 ou 1 agente — sem orquestrador.
   - **Médio** (2–4 fatias independentes): até **2 agentes do mesmo especialista**, cada um com
     escopo disjunto explícito.
