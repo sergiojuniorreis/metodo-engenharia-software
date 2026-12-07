@@ -28,3 +28,15 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           GITLEAKS_ENABLE_COMMENTS: false
+
+  autorizacao-dev:
+    if: github.event_name == 'pull_request'
+    needs: [validar]
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    environment:
+      name: aprovacao-merge
+    steps:
+      - name: Autorização obrigatória do DEV confirmada para merge
+        run: |
+          echo 'Validação, testes e gitleaks 100% verdes; aprovação manual do DEV confirmada.'

@@ -124,7 +124,7 @@ class Kit(unittest.TestCase):
 
     def test_ci_e_yaml_valido_em_todas_as_linguagens(self):
         # Escalar simples com ": " no meio é mapeamento aninhado: o YAML não abre e a CI não roda.
-        for ling in ["python", "typescript", "java", "go", "csharp", "rust", "outra"]:
+        for ling in ["python", "typescript", "java", "go", "csharp", "rust", "php", "ruby", "dart", "outra"]:
             with self.subTest(ling=ling):
                 pasta = Path(self._tmp.name) / f"yaml-{ling}"
                 self.assertEqual(rodar(pasta, "--nome", "Y", "--linguagem", ling).returncode, 0)
@@ -137,14 +137,58 @@ class Kit(unittest.TestCase):
                             self.assertNotIn(" #", valor, f"{wf.name}: {linha}")
 
     def test_lint_so_onde_ha_config(self):
-        pasta = Path(self._tmp.name) / "go"
-        self.assertEqual(rodar(pasta, "--nome", "G", "--linguagem", "go").returncode, 0)
+        pasta = Path(self._tmp.name) / "outra"
+        self.assertEqual(rodar(pasta, "--nome", "O", "--linguagem", "outra").returncode, 0)
         self.assertFalse((pasta / "ruff.toml").exists())
         self.assertFalse((pasta / ".prettierrc.json").exists())
         self.assertFalse((pasta / ".husky/pre-commit").exists())
         self.assertFalse((pasta / ".lintstagedrc.json").exists())
+        self.assertFalse((pasta / "lefthook.yml").exists())
+        self.assertFalse((pasta / ".pre-commit-config.yaml").exists())
         self.assertFalse((pasta / ".github/workflows/lint.yml").exists())
         self.assertFalse((pasta / "docs/lint-e-formatacao.md").exists())
+
+    def test_todas_as_9_linguagens_geram_lint_pre_commit_pr_e_aprovacao_dev(self):
+        esperados = {
+            "python": (".pre-commit-config.yaml", "ruff"),
+            "typescript": (".husky/pre-commit", "eslint"),
+            "java": ("lefthook.yml", "spotless"),
+            "go": ("lefthook.yml", "golangci-lint"),
+            "csharp": (".husky/pre-commit", "dotnet format"),
+            "rust": ("lefthook.yml", "cargo clippy"),
+            "php": ("lefthook.yml", "php-cs-fixer"),
+            "ruby": ("lefthook.yml", "rubocop"),
+            "dart": ("lefthook.yml", "dart analyze"),
+        }
+        for ling, (hook_rel, termo_lint) in esperados.items():
+            with self.subTest(ling=ling):
+                pasta = Path(self._tmp.name) / f"full-{ling}"
+                r = rodar(pasta, "--nome", "App", "--linguagem", ling)
+                self.assertEqual(r.returncode, 0, r.stderr)
+                self.assertTrue((pasta / hook_rel).exists(), f"{ling}: falta {hook_rel}")
+                self.assertTrue((pasta / ".github/workflows/lint.yml").exists(), f"{ling}: falta lint.yml")
+                self.assertTrue((pasta / "docs/lint-e-formatacao.md").exists(), f"{ling}: falta guia")
+                lint_wf = (pasta / ".github/workflows/lint.yml").read_text(encoding="utf-8").lower()
+                self.assertIn("pull_request:", lint_wf)
+                self.assertIn(termo_lint, lint_wf)
+                ci_wf = (pasta / ".github/workflows/ci.yml").read_text(encoding="utf-8").lower()
+                self.assertIn("autorizacao-dev:", ci_wf)
+                self.assertIn("aprovacao-merge", ci_wf)
+                self.assertIn("needs: [testes]", ci_wf)
+                guia = (pasta / "docs/lint-e-formatacao.md").read_text(encoding="utf-8").lower()
+                self.assertIn("aprovacao-merge", guia)
+                self.assertIn("documentação oficial", guia)
+
+    def test_deteccao_automatica_de_linguagem_no_kit(self):
+        pasta = Path(self._tmp.name) / "auto-go"
+        pasta.mkdir()
+        (pasta / "go.mod").write_text("module example.com/api\n\ngo 1.24\n", encoding="utf-8")
+        r = rodar(pasta, "--nome", "API")
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertTrue((pasta / "lefthook.yml").exists())
+        self.assertTrue((pasta / ".golangci.yml").exists())
+        lint_wf = (pasta / ".github/workflows/lint.yml").read_text(encoding="utf-8")
+        self.assertIn("golangci-lint", lint_wf)
 
     def test_nao_sobrescreve(self):
         self.pasta.mkdir(parents=True)

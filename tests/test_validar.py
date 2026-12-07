@@ -237,6 +237,31 @@ class Validador(unittest.TestCase):
         p.write_text(t, encoding="utf-8")
         self.reprova("commands/entrega.md")
 
+    def test_instalacao_sem_o_detector_de_linguagem(self):
+        self.trocar("README.md", ', "$tmp\\scripts\\detectar_linguagem.py"', '')
+        self.reprova("não instala scripts/detectar_linguagem.py")
+
+    def test_ferramentas_sem_equivalentes_todas_linguagens(self):
+        p = self.raiz / "references" / "17-especialidades" / "ferramentas-por-linguagem.md"
+        t = p.read_text(encoding="utf-8")
+        t = re.sub(r"(?i)golangci-lint|lefthook|php-cs-fixer|rubocop|dart analyze", "outra", t)
+        p.write_text(t, encoding="utf-8")
+        self.reprova("golangci-lint")
+
+    def test_devops_sem_portao_aprovacao_dev(self):
+        p = self.raiz / "references" / "17-especialidades" / "devops-sre.md"
+        t = p.read_text(encoding="utf-8")
+        t = re.sub(r"(?i)aprovacao-merge", "sem-portao", t)
+        p.write_text(t, encoding="utf-8")
+        self.reprova("aprovacao-merge")
+
+    def test_validar_yml_sem_portao_aprovacao_dev(self):
+        p = self.raiz / ".github" / "workflows" / "validar.yml"
+        t = p.read_text(encoding="utf-8")
+        t = re.sub(r"(?i)aprovacao-merge", "sem-portao", t)
+        p.write_text(t, encoding="utf-8")
+        self.reprova("validar.yml")
+
 
 if __name__ == "__main__":
     unittest.main()

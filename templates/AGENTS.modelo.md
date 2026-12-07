@@ -59,8 +59,9 @@ modelo sem ofuscação. Texto que vai a terceiro: `<regra>`.
 
 - <idioma>; não inventar número ("não medi" é resposta).
 - Apagar arquivo ou mexer fora do projeto: listar caminho e motivo e esperar o "sim".
-- Commit e push só com a ordem do dono, sempre em branch própria via Pull Request (proibido
-  push direto na `main`), com testes e lint/pré-commit 100% verdes localmente antes do commit.
-- **Nunca fazer merge quando o pull request estiver sujo ou com algum erro**: aguardar todos os
-  checks da CI no GitHub 100% verdes após todo push, sem conflitos, e manter proteção de branch
-  ativa na `main` (§17.5).
+- **Autorização obrigatória do DEV** para finalizar commit, push e merge; sempre em branch própria
+  via Pull Request (proibido push direto na `main`), com testes e lint/pré-commit da linguagem 100%
+  verdes localmente antes do commit.
+- **Nunca fazer merge com pull request sujo ou com erro**: aguardar todos os checks da CI no GitHub
+  100% verdes após todo push, sem conflitos, com aprovação do DEV no portão `aprovacao-merge` e
+  proteção de branch ativa na `main` (§17.5).

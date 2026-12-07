@@ -8,6 +8,19 @@ muda) sobe o primeiro número.
 
 ### Adicionado
 
+- **Detecção automática de linguagem e ferramentas equivalentes em todas as 9 linguagens**
+  (`scripts/detectar_linguagem.py`, `scripts/iniciar_projeto.py`, §17.9, §17.5, agentes, comandos,
+  `README.md`, `scripts/validar.py` e testes): identifica automaticamente Python, TypeScript/JS,
+  Java/Kotlin, Go, C#/.NET, Rust, PHP, Ruby e Dart/Flutter, gera hooks de pré-commit equivalentes
+  ao Husky + `lint-staged` (`pre-commit` + `ruff-pre-commit`, Husky + `lint-staged`, Husky.Net,
+  Lefthook), configs de lint/formatação e workflow `.github/workflows/lint.yml` em `pull_request`
+  para todas as 9 linguagens com GitHub Actions mais recentes fixadas por SHA completo (conferidas
+  em 2026-12-06).
+- **Portão obrigatório de autorização do DEV antes de finalizar commit e merge** (`autorizacao-dev`
+  com `environment: aprovacao-merge` em `.github/workflows/validar.yml` e nos `ci.yml` gerados pelo
+  kit, §5, §17.5, agentes, comandos, templates e `scripts/validar.py`): após os testes e lint
+  ficarem 100% verdes no PR, o workflow pausa exigindo aprovação humana do DEV no GitHub antes de
+  liberar o merge; localmente, commit e push também exigem autorização explícita do DEV.
 - **Fluxo obrigatório de Pull Request e proteção de branch na `main`** (§5, §17.5, `auditor-entrega`,
   `engenheiro-devops-sre`, `/entrega`, `templates/AGENTS.modelo.md`, `AGENTS.md`, `CONTRIBUTING.md`,
   `.github/PULL_REQUEST_TEMPLATE.md`, `scripts/iniciar_projeto.py`, `scripts/validar.py` e testes):

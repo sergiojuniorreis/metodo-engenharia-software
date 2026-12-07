@@ -17,10 +17,11 @@ Pedido: $ARGUMENTS
    leia o detalhe de cada item em `references/14-6-pauta-seguranca.md`.
 4. **Alto risco: pare e mostre o plano** (âncora, gatilhos, guardas novas, como vai provar) antes
    da primeira edição. Padrão e trivial: siga.
-5. **Linha de base** (rode a suíte antes) → **teste vermelho** com o caso real → **mudança mínima**
-   → suíte inteira. Comandos por linguagem: `references/17-especialidades/ferramentas-por-linguagem.md`.
+5. **Linha de base** (identifique a linguagem do projeto com `scripts/detectar_linguagem.py` e rode
+   lint/formatação + suíte antes) → **teste vermelho** com o caso real → **mudança mínima** → suíte
+   inteira e ferramentas corretas da linguagem (§17.9: `references/17-especialidades/ferramentas-por-linguagem.md`).
 6. Duas tentativas falharam: pare de editar e volte ao diagnóstico (§14.2).
 7. **Entregue com o relatório do nível** (`templates/relatorio-entrega.md`). Defeito visto fora do
    escopo vai para o Fora, não para o diff.
 
-Não faça commit nem push sem a ordem do dono.
+Peça **obrigatoriamente a autorização do DEV** antes de finalizar qualquer commit, push ou merge na `main` (§17.5).

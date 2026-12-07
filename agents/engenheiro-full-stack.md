@@ -36,10 +36,13 @@ A âncora, o setor nomeado, o plano do `arquiteto-software` e, quando há, o des
 5. **Mudança mínima**, dentro do setor; um passo lógico por vez, com sintaxe e teste a cada passo.
 6. **Enxugar**: sem código morto, sem duplicar o que o projeto já tem, sem dependência nova fora do
    §14.3.
-6a. **Lint, formatação e pré-commit** (§17.9), com o comando do projeto (ex.: `ruff check .` e
-   `ruff format --check .`; `npm run lint`, que roda ESLint e `prettier --check`) e o hook de
-   pré-commit (em JS/TS, **Husky + lint-staged** rodando ESLint e Prettier nos arquivos em stage),
-   seguindo sempre a **documentação oficial da versão instalada** (§14.3):
+6a. **Lint, formatação e pré-commit por linguagem** (§17.9): identifique primeiro a linguagem do
+   projeto (`scripts/detectar_linguagem.py`) e use a ferramenta correta da linguagem (Python: Ruff +
+   `pre-commit`; TS/JS: ESLint + Prettier + Husky + `lint-staged`; Java/Kotlin: Spotless/ktlint +
+   Lefthook; Go: `golangci-lint` + `gofmt` + Lefthook; C#/.NET: `dotnet format` + Husky.Net; Rust:
+   `cargo clippy` + `cargo fmt` + Lefthook; PHP: PHP-CS-Fixer + PHPStan + Lefthook; Ruby: RuboCop +
+   Lefthook; Dart: `dart format` + `dart analyze` + Lefthook), seguindo sempre a **documentação
+   oficial da versão instalada** (§14.3):
    - **Na linha de base**, rode o lint e anote os avisos que já existiam. Eles são pré-existentes e
      não entram no diff.
    - **A cada passo**, o lint roda junto com a sintaxe e o teste. Aviso novo se conserta na causa,

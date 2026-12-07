@@ -27,18 +27,27 @@ necessidade, no §10.
 - **Dependências e ações da CI sempre nas versões mais recentes publicadas**, conferidas nos
   releases oficiais (§14.3) e travadas por SHA de commit com a tag no comentário (§17.6), mantidas
   em dia com `.github/dependabot.yml` (`package-ecosystem: github-actions`).
-- **Workflow de lint e formatação nos pull requests**: projetos TypeScript/JavaScript criam sempre
-  um workflow do GitHub Actions (`.github/workflows/lint.yml`, disparado em `pull_request`) que
-  executa as verificações de ESLint e Prettier (§17.9).
+- **Workflow de lint e formatação nos pull requests para a linguagem do projeto**: todo projeto
+  cria um workflow do GitHub Actions (`.github/workflows/lint.yml`, disparado em `pull_request`)
+  executando o linter e o formatador oficiais da linguagem detectada (`scripts/detectar_linguagem.py`:
+  ESLint + Prettier em JS/TS, Ruff em Python, Spotless/ktlint em Java/Kotlin, `golangci-lint` +
+  `gofmt` em Go, `dotnet format` em C#/.NET, `cargo clippy` + `cargo fmt` em Rust, PHP-CS-Fixer +
+  PHPStan em PHP, RuboCop em Ruby, `dart analyze` + `dart format` em Dart, §17.9).
 - **Credencial da CI com escopo mínimo**, de vida curta quando a plataforma oferece (identidade
   federada no lugar de chave fixa).
 - **Branch principal protegida e Pull Request obrigatório — proibido push direto na `main` e NUNCA
   fazer merge com pull request sujo ou com erro**:
-  - **Fluxo obrigatório em todo commit e push**: (1) rodar testes, lint/formatação e hook de
-    pré-commit 100% verdes **localmente antes do commit**; (2) trabalhar em branch própria e abrir
-    **Pull Request** (proibido commit ou push direto na `main`); (3) aguardar **todos os checks da
-    CI no GitHub 100% verdes após todo push** (ESLint, Prettier, testes, segurança, build), sem
-    pendências nem conflito de merge (§5), antes de qualquer merge na `main`.
+  - **Fluxo obrigatório em todo commit e push**: (1) identificar a linguagem do projeto e rodar
+    testes, lint/formatação e hook de pré-commit 100% verdes **localmente antes do commit**;
+    (2) **pedir autorização obrigatória ao DEV antes de finalizar o commit e o push**; (3) trabalhar
+    em branch própria e abrir **Pull Request** (proibido commit ou push direto na `main`); (4)
+    aguardar **todos os checks da CI no GitHub 100% verdes após todo push** (lint/formatação da
+    linguagem, testes, segurança, build), sem pendências nem conflito de merge (§5); (5) **exigir
+    autorização obrigatória do DEV antes de finalizar o merge na `main`**.
+  - **Portão de aprovação obrigatória do DEV no workflow (`aprovacao-merge`)**: o workflow de CI
+    inclui o job `autorizacao-dev` (executado em `pull_request` com `needs` sobre os testes e
+    `environment: aprovacao-merge` configurado com **Required reviewers** no GitHub), pausando o
+    workflow após os testes 100% verdes até o DEV aprovar explicitamente o merge.
   - **Proteção de branch ativa no GitHub** (`Branch protection` / `Ruleset` na `main`): exigir Pull
     Request, status checks obrigatórios com branch atualizada (`strict`), `enforce_admins` ativo e
     bloqueio de force-push e deleção. Corrige-se na branch do PR até todos os checks ficarem 100%

@@ -191,7 +191,7 @@ def checar_instalacao():
         if guarda not in secao:
             falhas.append(f"README.md: instalação sobrescreve o PERFIL.md (falta a guarda `{guarda}`)")
     copias = "\n".join(l for l in secao.splitlines() if l.startswith(("cp ", "Copy-Item ")))
-    for script in ("iniciar_projeto.py", "medir_contexto.py"):
+    for script in ("iniciar_projeto.py", "medir_contexto.py", "detectar_linguagem.py"):
         if f"/scripts/{script}" not in copias or f"\\scripts\\{script}" not in copias:
             falhas.append(f"README.md: a instalação não instala scripts/{script} nos dois blocos")
 
@@ -243,6 +243,13 @@ def checar_padroes_obrigatorios():
     ling = norm(RAIZ / "references" / "17-especialidades" / "ferramentas-por-linguagem.md")
     for termo, rotulo in [("husky", "Husky"), ("lint-staged", "lint-staged"),
                           ("eslint", "ESLint"), ("prettier", "Prettier"),
+                          ("pre-commit", "pre-commit"), ("ruff", "Ruff"),
+                          ("spotless", "Spotless"), ("ktlint", "ktlint"),
+                          ("golangci-lint", "golangci-lint"), ("husky.net", "Husky.Net"),
+                          ("dotnet format", "dotnet format"), ("cargo clippy", "cargo clippy"),
+                          ("lefthook", "Lefthook"), ("php-cs-fixer", "PHP-CS-Fixer"),
+                          ("rubocop", "RuboCop"), ("dart analyze", "dart analyze"),
+                          ("detectar_linguagem.py", "detecção automática de linguagem"),
                           (".github/workflows/lint.yml", ".github/workflows/lint.yml"),
                           ("pull_request", "pull_request"),
                           ("documentação oficial", "documentação oficial")]:
@@ -256,9 +263,13 @@ def checar_padroes_obrigatorios():
     for termo, rotulo in [("push direto", "proibição de push direto na main"),
                           ("proteção de branch", "proteção de branch ativa no GitHub"),
                           ("antes do commit", "validação local 100% verde antes do commit"),
-                          ("após todo push", "CI do GitHub 100% verde após todo push")]:
+                          ("após todo push", "CI do GitHub 100% verde após todo push"),
+                          ("aprovacao-merge", "portão de aprovação obrigatória do DEV (aprovacao-merge)")]:
         if termo not in devops:
             falhas.append(f"references/17-especialidades/devops-sre.md: §17.5 deve exigir {rotulo}")
+    validar_wf = norm(RAIZ / ".github" / "workflows" / "validar.yml")
+    if "autorizacao-dev" not in validar_wf or "aprovacao-merge" not in validar_wf:
+        falhas.append(".github/workflows/validar.yml: deve incluir o job autorizacao-dev com environment aprovacao-merge")
     ctx = norm(RAIZ / "references" / "18-contexto-cache.md")
     for termo, rotulo in [("agents.md", "AGENTS.md"), ("claude.md", "CLAUDE.md"), ("antigravity", "Antigravity")]:
         if termo not in ctx:

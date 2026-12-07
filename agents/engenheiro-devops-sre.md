@@ -48,9 +48,11 @@ A âncora, o plano do `arquiteto-software` e o shell e a plataforma declarados n
 
 - **GitHub Actions sempre nas versões mais recentes** conferidas nos releases oficiais, travadas
   por SHA completo de commit com a tag no comentário (+ `.github/dependabot.yml`), workflow de pull
-  request rodando ESLint e Prettier (`.github/workflows/lint.yml`) em projetos JS/TS e **proteção
-  de branch** ativa na `main` exigindo Pull Request (proibido push direto na `main`) e todos os
-  checks da CI 100% verdes após todo push antes do merge (§17.5, §17.9).
+  request rodando o linter e o formatador corretos da linguagem detectada
+  (`.github/workflows/lint.yml`), **portão `autorizacao-dev` (`environment: aprovacao-merge`)**
+  exigindo aprovação manual obrigatória do DEV antes do merge e **proteção de branch** ativa na
+  `main` exigindo Pull Request (proibido push direto na `main`) e todos os checks da CI 100% verdes
+  após todo push antes do merge (§17.5, §17.9).
 - **Versão exata travada** de imagem base e ferramenta.
 - **Ambiente temporário nasce com prazo de destruição.**
 - **Custo por ambiente visível**; recurso sem dono escrito é desligado.
