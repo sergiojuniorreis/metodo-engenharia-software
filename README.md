@@ -55,6 +55,20 @@ para quem escreve o código, seja gente ou modelo.
   Python 3 puro (0 dependências externas), somente leitura por padrão (`mes_status`,
   `mes_detect_stack`, `mes_get_rules`, `mes_select_tools`, `mes_context_budget`,
   `mes_delivery_gate`) com `mes_run_checks` opt-in, cache local e fallback integral para CLI/Skill.
+- **Suporte nativo ao Google Antigravity (`.agents/`)**: além do Claude Code (`CLAUDE.md`,
+  `commands/`, `agents/`), o repositório entrega a estrutura nativa pronta em `.agents/` — skill
+  principal e comandos `/iniciar`, `/estudo`, `/mudanca` e `/entrega` em `.agents/skills/`, os 8
+  subagentes adaptados em `.agents/agents/` e `.agents/mcp_config.json` (STDIO somente leitura).
+  Veja [instalação e uso no Antigravity](#1-google-antigravity-agy-cli--ide).
+- **Evolução, ADRs e provas medidas (`evolucao/`)**: diagnóstico das fases 0–6, decisões de
+  arquitetura ([ADR-001](evolucao/adr/0001-diretorio-evolucao.md),
+  [ADR-002](evolucao/adr/0002-concorrencia-agentes.md),
+  [ADR-003](evolucao/adr/0003-arquitetura-mes-mcp.md)),
+  [matriz de compatibilidade](evolucao/matriz-compatibilidade.md),
+  [avaliação de perfis e MCPs](evolucao/avaliacao-mcps-e-perfis.md),
+  [Design Engineering proporcional (§16.6.9)](evolucao/design-engineering.md) e
+  [benchmark determinístico + empacotamento](evolucao/relatorio-fase6-benchmark-e-empacotamento.md)
+  — tudo indexado em [`evolucao/README.md`](evolucao/README.md).
 - **Escada de componentes**: comece simples, ache o gargalo, ponha o menor componente que o resolve.
 - **Definição de pronto com evidência**, idempotência, memória com TTL, observabilidade, release e
   rollback.
@@ -147,17 +161,31 @@ código em qualquer modelo — aberto/local ou proprietário.
 ### 1. Google Antigravity (`agy` CLI / IDE)
 
 O Antigravity descobre skills nativamente com carregamento progressivo (*progressive disclosure*)
-em `~/.gemini/config/skills/` (global) ou `.agents/skills/` (no projeto), e lê automaticamente o
-`AGENTS.md` da raiz de cada repositório.
+em `~/.gemini/config/skills/` (global) ou `.agents/skills/` (no projeto), lê automaticamente o
+`AGENTS.md` da raiz de cada repositório e carrega comandos `/` como skills individuais.
+
+Este repositório já inclui a estrutura nativa pronta em `.agents/` (coexistindo 100% com
+`CLAUDE.md`, `commands/` e `agents/` do Claude Code):
+
+- **Skills e comandos `/`:** `.agents/skills/metodo-engenharia-software/SKILL.md` e os comandos
+  manuais (`disable-model-invocation: true`) em `.agents/skills/{iniciar,estudo,mudanca,entrega}/SKILL.md`.
+- **Subagentes nativos:** `.agents/agents/*.md` (os 8 especialistas com `subagent: true`,
+  `mainAgent: false` e ferramentas nativas `read_file`, `edit_file`, `write_file`, `run_command`,
+  `manage_task`, `search_web`).
+- **Servidor MCP STDIO (opcional, somente leitura por padrão):** `.agents/mcp_config.json`
+  registrando `extensions/mes-mcp/mes_mcp/__main__.py` via `python -I`.
 
 **Instalação global no Antigravity — Linux / macOS:**
 
 ```bash
 git clone --depth 1 https://github.com/sergiojuniorreis/metodo-engenharia-software.git /tmp/mes
-AGY_SKILL=~/.gemini/config/skills/metodo-engenharia-software
-mkdir -p "$AGY_SKILL/scripts"
+AGY_SKILLS=~/.gemini/config/skills
+AGY_SKILL="$AGY_SKILLS/metodo-engenharia-software"
+mkdir -p "$AGY_SKILL/scripts" ~/.gemini/config/agents
 cp -r /tmp/mes/SKILL.md /tmp/mes/PERFIL.modelo.md /tmp/mes/references /tmp/mes/agents /tmp/mes/templates /tmp/mes/exemplos "$AGY_SKILL/"
 cp /tmp/mes/scripts/iniciar_projeto.py /tmp/mes/scripts/medir_contexto.py /tmp/mes/scripts/detectar_linguagem.py /tmp/mes/scripts/orquestrar_fatias.py "$AGY_SKILL/scripts/"
+cp -r /tmp/mes/.agents/skills/iniciar /tmp/mes/.agents/skills/estudo /tmp/mes/.agents/skills/mudanca /tmp/mes/.agents/skills/entrega "$AGY_SKILLS/"
+cp /tmp/mes/.agents/agents/*.md ~/.gemini/config/agents/   # opcional: subagentes nativos
 [ -f "$AGY_SKILL/PERFIL.md" ] || cp "$AGY_SKILL/PERFIL.modelo.md" "$AGY_SKILL/PERFIL.md"
 rm -rf /tmp/mes
 ```
@@ -167,18 +195,32 @@ rm -rf /tmp/mes
 ```powershell
 $tmp = Join-Path $env:TEMP 'mes'
 git clone --depth 1 https://github.com/sergiojuniorreis/metodo-engenharia-software.git $tmp
-$agySkill = Join-Path $HOME '.gemini\config\skills\metodo-engenharia-software'
-New-Item -ItemType Directory -Force "$agySkill\scripts" | Out-Null
+$agySkills = Join-Path $HOME '.gemini\config\skills'
+$agySkill = Join-Path $agySkills 'metodo-engenharia-software'
+$agyAgents = Join-Path $HOME '.gemini\config\agents'
+New-Item -ItemType Directory -Force "$agySkill\scripts", $agyAgents | Out-Null
 Copy-Item -Recurse -Force "$tmp\SKILL.md", "$tmp\PERFIL.modelo.md", "$tmp\references", "$tmp\agents", "$tmp\templates", "$tmp\exemplos" $agySkill
 Copy-Item -Force "$tmp\scripts\iniciar_projeto.py", "$tmp\scripts\medir_contexto.py", "$tmp\scripts\detectar_linguagem.py", "$tmp\scripts\orquestrar_fatias.py" "$agySkill\scripts"
+Copy-Item -Recurse -Force "$tmp\.agents\skills\iniciar", "$tmp\.agents\skills\estudo", "$tmp\.agents\skills\mudanca", "$tmp\.agents\skills\entrega" $agySkills
+Copy-Item -Force "$tmp\.agents\agents\*.md" $agyAgents   # opcional: subagentes nativos
 if (-not (Test-Path "$agySkill\PERFIL.md")) { Copy-Item "$agySkill\PERFIL.modelo.md" "$agySkill\PERFIL.md" }
 Remove-Item -Recurse -Force $tmp
 ```
 
-**Por projeto (versionado com a equipe):** copie a mesma estrutura para
-`.agents/skills/metodo-engenharia-software/` na raiz do repositório. O kit (`iniciar_projeto.py`)
+**Por projeto (versionado com a equipe):** copie `.agents/skills/`, `.agents/agents/` (opcional) e
+`.agents/mcp_config.json` (opcional, ajustando o caminho de `extensions/mes-mcp/mes_mcp/__main__.py`
+para o checkout local do método) para a pasta `.agents/` do projeto. O kit (`iniciar_projeto.py`)
 já cria `AGENTS.md` e `CLAUDE.md` (`@AGENTS.md`) na raiz para funcionar igual no Antigravity e no
 Claude Code.
+
+**Migração rápida de quem já usa Claude Code:** execute `agy plugin import claude` (ou use a skill
+`migrate-agent-settings` no Antigravity) para importar skills e servidores MCP existentes.
+
+**Conferir na ADE do Antigravity:**
+1. Abra o repositório no Antigravity e acesse `...` → **Customizations** → **Skills & Rules**.
+2. Confirme `metodo-engenharia-software`, `iniciar`, `estudo`, `mudanca` e `entrega` sem erros de parsing.
+3. Digite `/` no chat e confirme o autocomplete dos quatro comandos.
+4. Opcionalmente, confira o servidor `mes` em `...` → **MCP Servers** (somente leitura por padrão).
 
 ### 2. Outras IDEs e agentes de código
 
@@ -307,10 +349,11 @@ flowchart LR
 | §17.8 | [`qualidade-testes.md`](references/17-especialidades/qualidade-testes.md) | Que teste prova o quê, mutação, revisão |
 | §17.9 | [`ferramentas-por-linguagem.md`](references/17-especialidades/ferramentas-por-linguagem.md) | Qual comando roda cada prova, por linguagem |
 
-### Agentes (`agents/`)
+### Agentes (`agents/` e `.agents/agents/`)
 
-Oito especialistas para o Claude Code, cada um com frente, modelo e formato de saída próprios.
-O padrão é zero agente: mudança trivial não aciona nenhum. Fluxo e devoluções em
+Oito especialistas para o Claude Code (`agents/`) e seus equivalentes nativos para o Google
+Antigravity (`.agents/agents/`), cada um com frente e formato de saída próprios. O padrão é zero
+agente: mudança trivial não aciona nenhum. Fluxo e devoluções em
 [`agents/README.md`](agents/README.md).
 
 <details>
@@ -320,6 +363,8 @@ O padrão é zero agente: mudança trivial não aciona nenhum. Fluxo e devoluç�
 metodo-engenharia-software/
 ├── SKILL.md                     núcleo e roteamento
 ├── PERFIL.modelo.md             contexto opcional da equipe
+├── AGENTS.md · CLAUDE.md        regras do repositório (Antigravity e Claude Code)
+├── .agents/                     estrutura nativa do Google Antigravity (skills/, agents/, mcp_config.json)
 ├── references/                  §2–§18, carregados sob demanda
 │   ├── 02-13-regras-e-conduta.md  regras que valem sempre e conduta com o dono
 │   ├── 14-portao.md             portão em 3 níveis + resumo da pauta
@@ -328,13 +373,15 @@ metodo-engenharia-software/
 │   ├── 17-especialidades/       por disciplina
 │   ├── 18-contexto-cache.md     cache de conhecimento do projeto
 │   └── fontes.md                fontes externas
-├── agents/                      8 agentes + fluxo
-├── commands/                    /iniciar, /estudo, /mudanca, /entrega
-├── templates/                   AGENTS.md, estudo, ADR, relatório, questionário, manifesto
+├── agents/                      8 agentes do Claude Code + fluxo
+├── commands/                    /iniciar, /estudo, /mudanca, /entrega (Claude Code)
+├── templates/                   AGENTS.md, DESIGN.md, estudo, ADR, relatório, questionário, manifesto
+├── evolucao/                    ADRs, matriz de compatibilidade, perfis MCP, Design Engineering e benchmarks
+├── extensions/mes-mcp/          extensão opcional MES-MCP STDIO (Python 3 stdlib, read-only por padrão)
 ├── exemplos/                    o fluxo inteiro num caso fictício
 ├── evals/                       cenários que provam o efeito da skill
 ├── scripts/                     validar.py · iniciar_projeto.py · detectar_linguagem.py · orquestrar_fatias.py · medir_contexto.py
-├── tests/                       testes do validador e do kit
+├── tests/                       testes do validador, kit, detector, orquestrador e Antigravity
 └── CHANGELOG.md · CONTRIBUTING.md · SECURITY.md · LICENSE · LICENSE-CODE
 ```
 
