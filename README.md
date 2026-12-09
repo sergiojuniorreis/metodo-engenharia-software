@@ -181,8 +181,9 @@ Este repositório já inclui a estrutura nativa pronta em `.agents/` (coexistind
 git clone --depth 1 https://github.com/sergiojuniorreis/metodo-engenharia-software.git /tmp/mes
 AGY_SKILLS=~/.gemini/config/skills
 AGY_SKILL="$AGY_SKILLS/metodo-engenharia-software"
-mkdir -p "$AGY_SKILL/scripts" ~/.gemini/config/agents
+mkdir -p "$AGY_SKILL/scripts" "$AGY_SKILL/extensions" ~/.gemini/config/agents
 cp -r /tmp/mes/SKILL.md /tmp/mes/PERFIL.modelo.md /tmp/mes/references /tmp/mes/agents /tmp/mes/templates /tmp/mes/exemplos "$AGY_SKILL/"
+cp -r /tmp/mes/extensions/mes-mcp "$AGY_SKILL/extensions/mes-mcp"
 cp /tmp/mes/scripts/iniciar_projeto.py /tmp/mes/scripts/medir_contexto.py /tmp/mes/scripts/detectar_linguagem.py /tmp/mes/scripts/orquestrar_fatias.py "$AGY_SKILL/scripts/"
 cp -r /tmp/mes/.agents/skills/iniciar /tmp/mes/.agents/skills/estudo /tmp/mes/.agents/skills/mudanca /tmp/mes/.agents/skills/entrega "$AGY_SKILLS/"
 cp /tmp/mes/.agents/agents/*.md ~/.gemini/config/agents/   # opcional: subagentes nativos
@@ -198,13 +199,38 @@ git clone --depth 1 https://github.com/sergiojuniorreis/metodo-engenharia-softwa
 $agySkills = Join-Path $HOME '.gemini\config\skills'
 $agySkill = Join-Path $agySkills 'metodo-engenharia-software'
 $agyAgents = Join-Path $HOME '.gemini\config\agents'
-New-Item -ItemType Directory -Force "$agySkill\scripts", $agyAgents | Out-Null
+New-Item -ItemType Directory -Force "$agySkill\scripts", "$agySkill\extensions", $agyAgents | Out-Null
 Copy-Item -Recurse -Force "$tmp\SKILL.md", "$tmp\PERFIL.modelo.md", "$tmp\references", "$tmp\agents", "$tmp\templates", "$tmp\exemplos" $agySkill
+Copy-Item -Recurse -Force "$tmp\extensions\mes-mcp" "$agySkill\extensions\mes-mcp"
 Copy-Item -Force "$tmp\scripts\iniciar_projeto.py", "$tmp\scripts\medir_contexto.py", "$tmp\scripts\detectar_linguagem.py", "$tmp\scripts\orquestrar_fatias.py" "$agySkill\scripts"
 Copy-Item -Recurse -Force "$tmp\.agents\skills\iniciar", "$tmp\.agents\skills\estudo", "$tmp\.agents\skills\mudanca", "$tmp\.agents\skills\entrega" $agySkills
 Copy-Item -Force "$tmp\.agents\agents\*.md" $agyAgents   # opcional: subagentes nativos
 if (-not (Test-Path "$agySkill\PERFIL.md")) { Copy-Item "$agySkill\PERFIL.modelo.md" "$agySkill\PERFIL.md" }
 Remove-Item -Recurse -Force $tmp
+```
+
+**Servidor MCP opcional (`mes`, STDIO somente leitura) na configuração global do Antigravity:**
+mescle a entrada abaixo no seu `mcp_config.json` sem sobrescrever outros servidores MCP já
+registrados (ajuste o caminho absoluto para o seu `$HOME`, mantenha `python -I` e **nunca**
+adicione `--permitir-execucao` na configuração padrão):
+
+```json
+{
+  "mcpServers": {
+    "mes": {
+      "command": "python",
+      "args": [
+        "-I",
+        "~/.gemini/config/skills/metodo-engenharia-software/extensions/mes-mcp/mes_mcp/__main__.py",
+        "--metodo-dir",
+        "~/.gemini/config/skills/metodo-engenharia-software",
+        "--workspace",
+        ".",
+        "--serve"
+      ]
+    }
+  }
+}
 ```
 
 **Por projeto (versionado com a equipe):** copie `.agents/skills/`, `.agents/agents/` (opcional) e

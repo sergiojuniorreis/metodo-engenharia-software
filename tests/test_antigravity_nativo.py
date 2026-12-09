@@ -1,5 +1,6 @@
 """Valida a adaptação nativa do método para o Google Antigravity (.agents/) e a compatibilidade com o Claude Code."""
 import json
+import re
 import unittest
 from pathlib import Path
 
@@ -137,6 +138,106 @@ class AntigravityNativo(unittest.TestCase):
             self.assertIn("$ARGUMENTS", arq.read_text(encoding="utf-8"))
         originais = [p for p in (RAIZ / "agents").glob("*.md") if p.name != "README.md"]
         self.assertEqual(len(originais), 8)
+
+    def test_paridade_conceitos_evolucao_entre_agents_e_antigravity(self):
+        readme_agentes = (RAIZ / "agents" / "README.md").read_text(encoding="utf-8")
+        for termo in (
+            "core",
+            "backend",
+            "frontend",
+            "design",
+            "qa",
+            "devops",
+            "security",
+            "CLI",
+            "MCP",
+            "MES-MCP",
+            "--call",
+            "--permitir-execucao",
+            "depende_de",
+            "evolucao/matriz-compatibilidade.md",
+            ".agents/agents/",
+            "~/.gemini/config/agents/",
+        ):
+            self.assertIn(termo, readme_agentes, f"agents/README.md deve conter {termo!r}")
+
+        esperados_por_agente = {
+            "consultor-dominio": ("16.6.9", "mes_get_rules"),
+            "arquiteto-software": ("mes_detect_stack", "mes_context_budget", "depende_de", "DESIGN.md", "16.6.9"),
+            "cientista-dados": ("mes_detect_stack", "não medido", "p95", "caracteres"),
+            "engenheiro-ia-aplicada": ("MES-MCP", "mes_context_budget", "medir_contexto.py", "tools_hash"),
+            "engenheiro-full-stack": ("mes_detect_stack", "mes_select_tools", "16.6.9", "DESIGN.md", "depende_de"),
+            "engenheiro-devops-sre": ("mes_select_tools", "--telemetria", "--limpar-telemetria", "--permitir-execucao"),
+            "especialista-seguranca": ("tools_hash", "--list-tools", "--permitir-execucao", "orquestrar_fatias.py"),
+            "auditor-entrega": ("mes_delivery_gate", "medir_contexto.py", "tools_hash", "16.6.9"),
+        }
+
+        for nome, termos in esperados_por_agente.items():
+            for pasta in (RAIZ / "agents", RAIZ / ".agents" / "agents"):
+                arq = pasta / f"{nome}.md"
+                texto = arq.read_text(encoding="utf-8")
+                for termo in termos:
+                    self.assertIn(termo, texto, f"{arq} deve conter {termo!r}")
+
+    def test_paridade_secoes_principais_entre_agents_e_antigravity(self):
+        originais = sorted(p.stem for p in (RAIZ / "agents").glob("*.md") if p.name != "README.md")
+        self.assertEqual(len(originais), 8)
+        for nome in originais:
+            _, corpo_claude = ler_frontmatter(RAIZ / "agents" / f"{nome}.md")
+            _, corpo_agy = ler_frontmatter(RAIZ / ".agents" / "agents" / f"{nome}.md")
+            secoes_claude = re.findall(r"^## .+$", corpo_claude, flags=re.MULTILINE)
+            secoes_agy = re.findall(r"^## .+$", corpo_agy, flags=re.MULTILINE)
+            self.assertTrue(secoes_claude, f"agents/{nome}.md sem seções ##")
+            self.assertEqual(
+                secoes_claude,
+                secoes_agy,
+                f"Seções ## divergem entre agents/{nome}.md e .agents/agents/{nome}.md",
+            )
+
+    def test_readme_instalacao_global_antigravity_copia_mes_mcp(self):
+        readme = (RAIZ / "README.md").read_text(encoding="utf-8")
+        inicio = readme.index("### 1. Google Antigravity")
+        fim = readme.index("### 2. Outras IDEs", inicio)
+        secao = readme[inicio:fim]
+
+        blocos_bash = re.findall(r"```bash\n(.*?)\n```", secao, flags=re.DOTALL)
+        blocos_ps = re.findall(r"```powershell\n(.*?)\n```", secao, flags=re.DOTALL)
+        blocos_json = re.findall(r"```json\n(.*?)\n```", secao, flags=re.DOTALL)
+
+        self.assertTrue(blocos_bash, "Seção Antigravity deve conter bloco bash")
+        self.assertTrue(blocos_ps, "Seção Antigravity deve conter bloco PowerShell")
+        self.assertTrue(blocos_json, "Seção Antigravity deve conter bloco JSON do servidor MCP opcional")
+
+        bash_install = blocos_bash[0]
+        ps_install = blocos_ps[0]
+
+        self.assertIn("extensions/mes-mcp", bash_install)
+        self.assertIn('[ -f "$AGY_SKILL/PERFIL.md" ] || cp', bash_install)
+
+        self.assertIn(r"extensions\mes-mcp", ps_install)
+        self.assertIn('if (-not (Test-Path "$agySkill\\PERFIL.md"))', ps_install)
+
+        mcp_json = blocos_json[0]
+        self.assertIn("--metodo-dir", mcp_json)
+        self.assertIn("--serve", mcp_json)
+        self.assertIn("extensions/mes-mcp/mes_mcp/__main__.py", mcp_json)
+        self.assertNotIn("--permitir-execucao", mcp_json)
+        self.assertIn("--permitir-execucao", secao)
+
+    def test_subagentes_antigravity_exigem_cli_via_powershell(self):
+        readme_agentes = re.sub(
+            r"\s+", " ", (RAIZ / "agents" / "README.md").read_text(encoding="utf-8")
+        )
+        for termo in ("PowerShell", "run_command", "limitação da ADE"):
+            self.assertIn(termo, readme_agentes, f"agents/README.md deve conter {termo!r}")
+
+        originais = sorted(p.stem for p in (RAIZ / "agents").glob("*.md") if p.name != "README.md")
+        self.assertEqual(len(originais), 8)
+        for nome in originais:
+            arq = RAIZ / ".agents" / "agents" / f"{nome}.md"
+            texto = re.sub(r"\s+", " ", arq.read_text(encoding="utf-8"))
+            for termo in ("PowerShell", "run_command", "limitação da ADE"):
+                self.assertIn(termo, texto, f"{arq} deve conter {termo!r}")
 
 
 if __name__ == "__main__":

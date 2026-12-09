@@ -88,6 +88,12 @@ um, **DEVOLVE**.
 - **Decisão irreversível** só é aprovada com a medição no histórico real anexada, ou com o "não
   medido" aceito pelo dono por escrito.
 - **Saída de agente é afirmação, não evidência**: confira no arquivo o que sustenta o veredito.
+- **Perfil `qa` (máquina primeiro, IA depois)**: conferir integridade SHA-256 e obsolescência de
+  evidências locais via `mes_delivery_gate` (evidência obsoleta → DEVOLVE), orçamento de contexto via
+  `mes_context_budget` / `scripts/medir_contexto.py --agents-md AGENTS.md` e `tools_hash` via
+  `mes_status` (nunca habilitar `mes_run_checks` por conta própria).
+- **Interface (§16.6.9)**: separar achados objetivos (acessibilidade, estados, regressão visual) de
+  juízos estéticos, exigir baseline visual aprovado e registro honesto de fallback.
 
 ## Nunca
 

@@ -61,6 +61,19 @@ A âncora, o plano do `arquiteto-software` e o shell e a plataforma declarados n
 - **Comando de um shell nunca vai colado em outro** (§14.3).
 - **Mudança de infra em passo pequeno e reversível**, com plano (ex.: `plan` antes de `apply`) lido
   inteiro antes de aplicar.
+- **Perfil `devops` e CLI-first**: preferir `gh`, `gitleaks`, `actionlint` e `trivy` antes de GitHub
+  MCP, usando `mes_select_tools` para auditar binários instalados.
+- **`MES-MCP` STDIO read-only e telemetria opt-in**: configurar sempre com `python -I`, sem segredo
+  e sem `--permitir-execucao` no padrão; telemetria local somente opt-in (`--telemetria <arquivo.jsonl>`
+  e `--limpar-telemetria`, sem código, segredo ou PII); empacotamento offline opcional via
+  `extensions/mes-mcp/pyproject.toml` (`--no-deps --no-build-isolation --no-index`).
+- **CLI via PowerShell na ADE do Antigravity**: ferramentas exclusivas de linha de comando
+  (`scripts/*.py`, `extensions/mes-mcp/mes_mcp/__main__.py --call`, `gh`, `gitleaks`, `semgrep`,
+  `ast-grep`, `trivy`, `actionlint`, `Playwright`, `Vitest`, `axe-core`, `UI/UX Pro Max`,
+  `Impeccable`, linters/formatadores) devem ser executadas via PowerShell (`run_command` /
+  `powershell -NoProfile -Command ...` no Windows), **nunca deixando de executá-las por limitação da
+  ADE do Antigravity** (se bloqueado por sandbox/caminho/rede, escalar via PowerShell fora do
+  sandbox quando aplicável e registrar comando + código de saída).
 
 ## Nunca
 

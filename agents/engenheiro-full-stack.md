@@ -81,6 +81,13 @@ A âncora, o setor nomeado, o plano do `arquiteto-software` e, quando há, o des
 - **Expressão regular** sobre texto grande: quantificador limitado, sem repetição aninhada.
 - **Parâmetro em URL codificado uma vez só**, testado com texto com espaço e acento.
 - **Commit**: um por entrega, mensagem com o que mudou e por quê.
+- **Perfis `backend`/`frontend`/`design` e CLI-first**: mapear stack/ferramentas por subprojeto via
+  `mes_detect_stack` + `mes_select_tools` (fallback `scripts/detectar_linguagem.py --json`); preferir
+  CLI local para checks (`mes_run_checks` só se o operador habilitou `--permitir-execucao`).
+- **Interface (§16.6.9)**: cumprir `DESIGN.md`/tokens e todos os estados renderizados; `UI/UX Pro Max`
+  e `Impeccable` são opcionais com fallback honesto; nunca regenerar baseline visual sem revisão.
+- **Execução por fatias (`scripts/orquestrar_fatias.py`)**: respeitar estritamente os arquivos da
+  fatia declarada e a ordem `depende_de`.
 
 ## Nunca
 

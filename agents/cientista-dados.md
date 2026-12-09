@@ -54,6 +54,10 @@ disponível.
   rótulo inventado.
 - **Painel responde a uma pergunta escrita**; número sem comparação não informa.
 - **Ferramenta de experimento, feature store e warehouse** só por necessidade medida (§10).
+- **Stack local sem MCP extra**: use `mes_detect_stack` (fallback `scripts/detectar_linguagem.py --json`)
+  para mapear o runtime; não instalar MCP externo sem necessidade medida (§10).
+- **Unidade e rigor de medição**: declarar sempre a unidade explícita (caracteres ≠ tokens,
+  mediana/p95, `n` repetições) e registrar "não medido / não executado" quando não houver execução.
 
 ## Nunca
 
