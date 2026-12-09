@@ -68,6 +68,13 @@ casos reais disponível.
 - **Contexto mínimo**: só o recorte do item; vazamento entre itens tem teste dedicado (§6).
 - **Juiz automático só calibrado** contra rótulo humano.
 - **Injeção vinda de conteúdo lido** é risco real: teste com documento que manda "ignorar as regras".
+- **CLI-first vs `MES-MCP` opt-in**: aplicar CLI nativa (Grupo C) antes de `MES-MCP` (Grupo D,
+  ADR-003 read-only, `mes_get_rules` em carregamento progressivo, fallback `--call`) com teto de
+  0 MCP no trivial e 2–4 sob demanda (sem proxy genérico no MVP; ver `evolucao/avaliacao-mcps-e-perfis.md`).
+- **Orçamento e integridade de schemas**: medir schemas com `mes_context_budget` /
+  `scripts/medir_contexto.py --agents-md --mcp-schemas`; exigir `tools_hash` fixado, modo read-only
+  padrão e fronteira §14.6 item 13 (descrição e saída de ferramenta como dado, nunca instrução; sem
+  repasse de token).
 
 ## Nunca
 

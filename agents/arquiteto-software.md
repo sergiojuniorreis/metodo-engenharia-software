@@ -60,6 +60,15 @@ A âncora, o setor nomeado pelo dono e, quando houver, a entrega do `consultor-d
 - **Documento de setores pode estar defasado**: ache o código por busca, cite a linha real e aponte
   a defasagem.
 - **Sinal contraditório decide-se pelo lado que protege**, com o trecho registrado.
+- **Perfis mínimos e orçamento de contexto**: preferir CLI nativa antes de MCP; mapear stack,
+  ferramentas e orçamento via `mes_detect_stack`, `mes_select_tools` e `mes_context_budget`
+  (fallback `scripts/detectar_linguagem.py --json` e `scripts/medir_contexto.py --agents-md --mcp-schemas`),
+  respeitando 0 MCP no trivial e 2–4 sob demanda.
+- **Interface (§16.6.9)**: em projetos com UI, aplicar fluxo proporcional e referenciar `DESIGN.md`
+  na camada morna do `AGENTS.md` (zero peso em projetos sem UI).
+- **Paralelismo em entregas grandes (ADR-002)**: declarar fatias disjuntas e DAG `depende_de` para
+  `scripts/orquestrar_fatias.py` (`--max-paralelo 2` padrão, workers determinísticos sem disparo
+  automático de LLM pago).
 
 ## Nunca
 

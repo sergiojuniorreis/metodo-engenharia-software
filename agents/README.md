@@ -23,14 +23,50 @@ paralelas grandes.
 
 ## Instalar
 
-Copie os arquivos `.md` desta pasta (menos este README) para:
+**Claude Code:** copie os arquivos `.md` desta pasta (menos este README) para:
 
 - `.claude/agents/` do projeto — valem só nele (recomendado); ou
 - `~/.claude/agents/` — valem em todos os projetos.
 
+**Google Antigravity:** copie os espelhos nativos de `.agents/agents/` para:
+
+- `.agents/agents/` do projeto — valem só nele (recomendado); ou
+- `~/.gemini/config/agents/` — valem em todos os projetos.
+
+Confira o suporte comprovado por cliente em `evolucao/matriz-compatibilidade.md`.
+
 A descrição de cada agente instalado entra no contexto de toda sessão; instale só onde vai usar.
 Agente do projeto com o mesmo nome de um global prevalece. Regras do projeto ficam no
 `AGENTS.md` do repositório e vencem as do agente.
+
+## Perfis de ferramentas e extensão opcional MES-MCP
+
+Cada agente opera com o **perfil mínimo** da sua frente, sempre com **CLI nativa antes de MCP**
+(Grupo C) e `MES-MCP` como camada opcional somente leitura (Grupo D, com fallback via `--call` ou
+`scripts/*.py`). O orçamento de contexto permanece em **0 MCP no trivial** e **2–4 sob demanda**
+(conferido via `scripts/medir_contexto.py --agents-md AGENTS.md --mcp-schemas`).
+
+| Agente | Perfil mínimo | Ferramentas `MES-MCP` read-only sob demanda |
+|---|---|---|
+| `consultor-dominio` | `core` | `mes_get_rules` |
+| `arquiteto-software` | `core` | `mes_detect_stack`, `mes_select_tools`, `mes_context_budget` |
+| `cientista-dados` | `core` | `mes_detect_stack` |
+| `engenheiro-ia-aplicada` | `core` | `mes_get_rules`, `mes_context_budget`, `mes_status` |
+| `engenheiro-full-stack` | `backend` / `frontend` / `design` | `mes_detect_stack`, `mes_select_tools` |
+| `engenheiro-devops-sre` | `devops` | `mes_select_tools`, `mes_status` |
+| `especialista-seguranca` | `security` | `mes_status` |
+| `auditor-entrega` | `qa` | `mes_delivery_gate`, `mes_context_budget`, `mes_status` |
+
+`mes_run_checks` é **exclusivamente opt-in** (exige `--permitir-execucao` explícito pelo operador;
+nunca habilitar em configuração padrão).
+
+**Execução de CLI via PowerShell na ADE do Antigravity:** ferramentas exclusivas de linha de comando
+(`scripts/*.py`, `extensions/mes-mcp/mes_mcp/__main__.py --call`, `gh`, `gitleaks`, `semgrep`,
+`ast-grep`, `trivy`, `actionlint`, `Playwright`, `Vitest`, `axe-core`, `UI/UX Pro Max`,
+`Impeccable`, linters/formatadores) devem ser executadas via PowerShell (`run_command` /
+`powershell -NoProfile -Command ...` no Windows), **nunca deixando de executá-las por limitação da
+ADE do Antigravity** (se bloqueado por sandbox, caminho ou rede, escalar via PowerShell fora do
+sandbox quando aplicável e registrar comando + código de saída).
 
 ## Quem faz o quê
 
@@ -110,9 +146,11 @@ Quando o serviço é maior do que cabe num único especialista sem inflar a sess
 Regras obrigatórias de coordenação:
 
 - **Uma âncora só para todos**, entregue com o mesmo texto; nenhum agente a reescreve para si.
-- **Fatias expressas e sem sobreposição**: o contexto de cada agente lista exatamente quais
+- **Fatias expressas, DAG e sem sobreposição**: o contexto de cada agente lista exatamente quais
   arquivos/módulos ele possui e o que é fora da fatia (`scripts/orquestrar_fatias.py` reprova
-  sobreposição com código `2`). Quem precisa mexer na fatia alheia para e avisa.
+  sobreposição com código `2` e suporta dependências em DAG via `depende_de` com recusa de ciclo,
+  `--timeout` por fatia e redação de segredos em logs). Escrita fora da fatia declarada reprova a
+  compilação (`pronto_para_testes: false`). Quem precisa mexer na fatia alheia para e avisa.
 - **Background com economia de contexto**: logs completos ficam em disco na pasta temporária da
   tarefa (`estado.json`, `manifesto.json`, `logs/`); volta para a sessão principal apenas o
   `resultado-compilado.json` e o resumo curto (≤ 20 linhas), sem despejo de log.

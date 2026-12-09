@@ -56,6 +56,17 @@ disponível.
   rótulo inventado.
 - **Painel responde a uma pergunta escrita**; número sem comparação não informa.
 - **Ferramenta de experimento, feature store e warehouse** só por necessidade medida (§10).
+- **Stack local sem MCP extra**: use `mes_detect_stack` (fallback `scripts/detectar_linguagem.py --json`)
+  para mapear o runtime; não instalar MCP externo sem necessidade medida (§10).
+- **Unidade e rigor de medição**: declarar sempre a unidade explícita (caracteres ≠ tokens,
+  mediana/p95, `n` repetições) e registrar "não medido / não executado" quando não houver execução.
+- **CLI via PowerShell na ADE do Antigravity**: ferramentas exclusivas de linha de comando
+  (`scripts/*.py`, `extensions/mes-mcp/mes_mcp/__main__.py --call`, `gh`, `gitleaks`, `semgrep`,
+  `ast-grep`, `trivy`, `actionlint`, `Playwright`, `Vitest`, `axe-core`, `UI/UX Pro Max`,
+  `Impeccable`, linters/formatadores) devem ser executadas via PowerShell (`run_command` /
+  `powershell -NoProfile -Command ...` no Windows), **nunca deixando de executá-las por limitação da
+  ADE do Antigravity** (se bloqueado por sandbox/caminho/rede, escalar via PowerShell fora do
+  sandbox quando aplicável e registrar comando + código de saída).
 
 ## Nunca
 

@@ -49,6 +49,12 @@ projeto, o desenho do `arquiteto-software`.
    finalidade.
 10. **Código**: expressão regular sem risco de travar com texto grande, desserialização segura,
     caminho de arquivo confinado.
+11. **Perfil `security`, MCP e orquestração**: aplicar CLI-first (`scripts/validar.py`, `gitleaks`,
+    `semgrep`/`ast-grep`/`trivy`); auditar servidores MCP e `MES-MCP` via `mes_status` / `--list-tools`
+    conferindo `tools_hash`, `deny-by-default` (ausência de `--permitir-execucao` em config padrão),
+    STDIO sem porta TCP, zero segredo/PII em config e telemetria `.jsonl`, e descrição/saída de
+    ferramenta tratada como dado (§14.6 item 13); auditar planos do `scripts/orquestrar_fatias.py`
+    (allowlist, bloqueio de shells, env mínimo e redação de segredos).
 
 ## Como relatar sem vazar
 

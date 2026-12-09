@@ -46,6 +46,10 @@ regras do repositório.
   casos-prova.
 - **Pré-mortem com o dono** (§3): por que isto falharia em seis meses? Cada causa vira risco com saída.
 - **Resposta sem fonte é marcada "suposição"**.
+- **Consulta sob demanda (`core`)**: ao consultar regras do método via `MES-MCP`, use `mes_get_rules`
+  (sem carregar `references/` inteira; nunca usar MCP externo com dado ou documento de cliente).
+- **Projetos com interface (§16.6.9, etapa 1)**: quando há UI, levantar marca aprovada, densidade de
+  informação e estados críticos no questionário; em projetos sem UI, zero peso extra.
 
 ## Nunca
 

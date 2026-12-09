@@ -48,6 +48,17 @@ repositório.
   casos-prova.
 - **Pré-mortem com o dono** (§3): por que isto falharia em seis meses? Cada causa vira risco com saída.
 - **Resposta sem fonte é marcada "suposição"**.
+- **Consulta sob demanda (`core`)**: ao consultar regras do método via `MES-MCP`, use `mes_get_rules`
+  (sem carregar `references/` inteira; nunca usar MCP externo com dado ou documento de cliente).
+- **Projetos com interface (§16.6.9, etapa 1)**: quando há UI, levantar marca aprovada, densidade de
+  informação e estados críticos no questionário; em projetos sem UI, zero peso extra.
+- **CLI via PowerShell na ADE do Antigravity**: ferramentas exclusivas de linha de comando
+  (`scripts/*.py`, `extensions/mes-mcp/mes_mcp/__main__.py --call`, `gh`, `gitleaks`, `semgrep`,
+  `ast-grep`, `trivy`, `actionlint`, `Playwright`, `Vitest`, `axe-core`, `UI/UX Pro Max`,
+  `Impeccable`, linters/formatadores) devem ser executadas via PowerShell (`run_command` /
+  `powershell -NoProfile -Command ...` no Windows), **nunca deixando de executá-las por limitação da
+  ADE do Antigravity** (se bloqueado por sandbox/caminho/rede, escalar via PowerShell fora do
+  sandbox quando aplicável e registrar comando + código de saída).
 
 ## Nunca
 
